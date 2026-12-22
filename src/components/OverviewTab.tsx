@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  CheckSquare,
   ClipboardList,
   Compass,
   Download,
@@ -12,14 +13,16 @@ import {
   Plus,
   Printer,
   ShieldCheck,
+  Square,
   Trash2,
   Users
 } from 'lucide-react';
 import { AppMode, EducatorAssignment, StudentProfile } from '../types';
 import { evaluateProfile } from '../utils/engine';
 import { generateEntryYearDeadlines } from '../utils/deadlineEngine';
+import { resolveAgeBand } from '../utils/ageBand';
 import { LAST_VERIFIED_DATE } from '../data/officialRules';
-import { WORKSHOP_MODULES } from '../data/curriculum';
+import { LONGITUDINAL_STAGES, WORKSHOP_MODULES } from '../data/curriculum';
 import { WORKSHEETS } from '../data/worksheets';
 import { buildPrintReportAppendix } from '../utils/printReport';
 import { buildCohortCsv } from '../utils/cohortCsv';
@@ -424,15 +427,36 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     );
   }
 
+  // Exploration mode is derived automatically from the profile's age band:
+  // under 14 leads with the 4–6 years before entry stage and tucks application
+  // tools away; 14+ keeps the full workspace.
+  const ageBandInfo = resolveAgeBand(profile.age, profile.schoolStage);
+  const explorationMode = ageBandInfo.band === 'exploration';
+  const earlyStage = LONGITUDINAL_STAGES[0];
+  const earlyDone = earlyStage.checklist.filter((c) => profile.completedChecklistIds.includes(c.id)).length;
+  const earlyPct = Math.round((earlyDone / earlyStage.checklist.length) * 100);
+  const toggleEarlyCheck = (id: string) => {
+    const exists = profile.completedChecklistIds.includes(id);
+    onUpdateProfile({
+      ...profile,
+      completedChecklistIds: exists
+        ? profile.completedChecklistIds.filter((c) => c !== id)
+        : [...profile.completedChecklistIds, id],
+      updatedAt: new Date().toISOString().slice(0, 10)
+    });
+  };
+
   return (
     <div className="stack-md">
       <div className="page-header">
         <div>
           <h1 className="page-title">Welcome, {profile.name.split(' (')[0]}</h1>
           <p className="page-subtitle">
-            {result.course
-              ? `Preparing for ${result.course.university} ${result.course.title} (${profile.entryYear} entry) · ${profile.timelineWindow} plan · ${profile.location}`
-              : 'Add your profile details to generate a personalised, research-backed Oxbridge preparation plan.'}
+            {explorationMode
+              ? `Exploring ${result.course ? `${result.course.university} ${result.course.title}` : 'degree families'} · ${profile.timelineWindow} before entry · ${profile.location}`
+              : result.course
+                ? `Preparing for ${result.course.university} ${result.course.title} (${profile.entryYear} entry) · ${profile.timelineWindow} plan · ${profile.location}`
+                : 'Add your profile details to generate a personalised, research-backed Oxbridge preparation plan.'}
           </p>
         </div>
         <div className="row-wrap no-print">
@@ -444,6 +468,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </button>
         </div>
       </div>
+
+      {explorationMode && (
+        <div className="notice notice-navy">
+          <Info size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div>
+            <strong>Exploration mode{ageBandInfo.parsedAge !== null ? ` (age ${ageBandInfo.parsedAge})` : ''}.</strong>{' '}
+            Your age band is set automatically from your profile. This view leads with the <strong>{earlyStage.windowLabel}</strong> stage — broad curiosity, reading and habits. UCAS drafting, timed drills and interview practice are tucked away until you turn 14 (or reach Year 10); they come back automatically when your age band changes.
+          </div>
+        </div>
+      )}
 
       {(() => {
         const overloaded = profile.wellbeingCheck === 'Overloaded — reduce pace';
@@ -471,7 +505,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         );
       })()}
 
-      {(() => {
+      {!explorationMode && (() => {
         const dl = generateEntryYearDeadlines(profile);
         const keyOnes = dl.deadlines.filter((d) => d.category === 'Mandatory' || d.category === 'Test registration').slice(0, 4);
         return (
@@ -554,6 +588,69 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
       )}
 
+      {explorationMode ? (
+        <>
+          <div className="panel stack-sm">
+            <div className="panel-header" style={{ marginBottom: 4 }}>
+              <div className="row-wrap">
+                <BookOpen size={17} style={{ color: 'var(--navy)' }} />
+                <h2 className="panel-title">Your stage: {earlyStage.windowLabel}</h2>
+                <span className="badge badge-teal">Exploration</span>
+              </div>
+              <span className="badge badge-neutral">
+                {earlyDone}/{earlyStage.checklist.length} done
+              </span>
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink-soft)' }}>{earlyStage.ukEquivalent}</div>
+            <div className="bar-track">
+              <div className="bar-fill" style={{ width: `${earlyPct}%` }} />
+            </div>
+            <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 13.5, color: 'var(--ink-muted)' }}>
+              {earlyStage.objectives.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+            <div className="stack-sm" style={{ marginTop: 4 }}>
+              {earlyStage.checklist.map((ck) => {
+                const done = profile.completedChecklistIds.includes(ck.id);
+                return (
+                  <button
+                    key={ck.id}
+                    type="button"
+                    aria-pressed={done}
+                    className={`checklist-row ${done ? 'done' : ''}`}
+                    style={{ width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }}
+                    onClick={() => toggleEarlyCheck(ck.id)}
+                  >
+                    {done ? (
+                      <CheckSquare size={17} style={{ color: 'var(--teal)', flexShrink: 0, marginTop: 2 }} />
+                    ) : (
+                      <Square size={17} style={{ color: 'var(--ink-soft)', flexShrink: 0, marginTop: 2 }} />
+                    )}
+                    <span className="ck-text" style={{ flex: 1, fontSize: 13.5 }}>{ck.text}</span>
+                    <span className={`badge ${ck.priority === 'Mandatory' ? 'badge-navy' : 'badge-neutral'}`}>
+                      {ck.priority}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="row-wrap" style={{ marginTop: 4 }}>
+              <button className="btn btn-sm" onClick={() => onNavigate('roadmap')}>
+                Open full roadmap &amp; Evidence Journal <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="notice notice-teal">
+            <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>
+              <strong>Balance first:</strong> school, sleep and hobbies come before any Oxbridge preparation. One interesting question a month and a good book are plenty at this stage — the application itself stays out of sight until you are older.
+            </span>
+          </div>
+        </>
+      ) : (
+        <>
       <div
         className={`notice ${
           result.status === 'Confirmed baseline'
@@ -603,7 +700,35 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <strong>No fake offer percentages:</strong> Admissions are holistic and competitive. OAIP tracks your genuine preparedness and verified rules—not a guessed chance of getting an offer.
         </span>
       </div>
+        </>
+      )}
 
+      {explorationMode ? (
+        <div className="panel">
+          <h2 className="panel-title" style={{ marginBottom: 12 }}>Where to explore next</h2>
+          <div className="stack-sm">
+            <button className="btn" style={{ justifyContent: 'space-between' }} onClick={() => onNavigate('roadmap')}>
+              <span className="row-wrap"><BookOpen size={16} /> Log a book, question or small project in the Evidence Journal</span>
+              <ArrowRight size={15} />
+            </button>
+            <button className="btn" style={{ justifyContent: 'space-between' }} onClick={() => onNavigate('courses')}>
+              <span className="row-wrap"><Compass size={16} /> Browse Oxford &amp; Cambridge degree families</span>
+              <ArrowRight size={15} />
+            </button>
+            <button className="btn" style={{ justifyContent: 'space-between' }} onClick={() => onNavigate('enrichment')}>
+              <span className="row-wrap"><Compass size={16} /> Free things to read, watch and try</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+          {profile.educatorOverrideNotes && (
+            <div className="notice notice-amber" style={{ marginTop: 14 }}>
+              <div>
+                <strong>Adviser note:</strong> {profile.educatorOverrideNotes}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="grid-2">
         <div className="panel">
           <div className="panel-header">
@@ -676,6 +801,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           )}
         </div>
       </div>
+      )}
 
       {(() => {
         const appendix = buildPrintReportAppendix(profile);
@@ -684,6 +810,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <h2 className="panel-title">{appendix.heading}</h2>
             <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: -6 }}>
               Student: <strong>{appendix.studentName}</strong>
+              {explorationMode ? ' · Exploration mode (under 14)' : ''}
             </p>
 
             <div className="grid-2">
@@ -695,40 +822,46 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   ))}
                 </ul>
               </div>
-              <div>
-                <strong>UCAS 3-question draft status</strong>
-                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
-                  {appendix.ucasSummary.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div>
-              <strong>Mapped Evidence Journal cues by UCAS question</strong>
-              <div className="stack-sm" style={{ marginTop: 6 }}>
-                {appendix.mappedEvidence.map((row) => (
-                  <div key={row.question} style={{ fontSize: 13 }}>
-                    <strong>{row.question} ({row.mappedCount} mapped):</strong>{' '}
-                    {row.cues.length === 0 ? 'No journal entries mapped yet.' : row.cues.join(' · ')}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <strong>Recent test error log ({profile.testErrorLog.length} total)</strong>
-              {appendix.recentErrors.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 4 }}>No test errors logged yet.</p>
-              ) : (
-                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
-                  {appendix.recentErrors.map((line, index) => (
-                    <li key={`${index}-${line}`}>{line}</li>
-                  ))}
-                </ul>
+              {!explorationMode && (
+                <div>
+                  <strong>UCAS 3-question draft status</strong>
+                  <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
+                    {appendix.ucasSummary.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
+
+            {!explorationMode && (
+              <>
+                <div>
+                  <strong>Mapped Evidence Journal cues by UCAS question</strong>
+                  <div className="stack-sm" style={{ marginTop: 6 }}>
+                    {appendix.mappedEvidence.map((row) => (
+                      <div key={row.question} style={{ fontSize: 13 }}>
+                        <strong>{row.question} ({row.mappedCount} mapped):</strong>{' '}
+                        {row.cues.length === 0 ? 'No journal entries mapped yet.' : row.cues.join(' · ')}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <strong>Recent test error log ({profile.testErrorLog.length} total)</strong>
+                  {appendix.recentErrors.length === 0 ? (
+                    <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 4 }}>No test errors logged yet.</p>
+                  ) : (
+                    <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
+                      {appendix.recentErrors.map((line, index) => (
+                        <li key={`${index}-${line}`}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         );
       })()}

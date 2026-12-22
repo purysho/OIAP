@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, UserPlus } from 'lucide-react';
+import { Info, Plus, Trash2, UserPlus } from 'lucide-react';
 import {
   AppMode,
   BudgetLevel,
@@ -12,6 +12,7 @@ import {
 import { COURSE_RULES } from '../data/officialRules';
 import { GLOBAL_QUALIFICATIONS, QUALIFICATION_REGIONS } from '../data/qualifications';
 import { evaluateProfile } from '../utils/engine';
+import { resolveAgeBand } from '../utils/ageBand';
 
 interface ProfileTabProps {
   mode: AppMode;
@@ -118,6 +119,34 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               />
             </div>
           </div>
+          {(() => {
+            const band = resolveAgeBand(profile.age, profile.schoolStage);
+            const isExploration = band.band === 'exploration';
+            const sourceNote =
+              band.source === 'age'
+                ? `Read from age ${band.parsedAge}`
+                : band.source === 'schoolStage'
+                  ? 'Read from the school stage (age left blank)'
+                  : 'Default — add an age or school stage to personalise';
+            return (
+              <div className={`notice ${isExploration ? 'notice-teal' : 'notice-navy'}`} role="status" aria-live="polite">
+                <Info size={15} style={{ flexShrink: 0, marginTop: 2 }} />
+                <div>
+                  <strong>
+                    {isExploration
+                      ? `Exploration mode (under 14) — ${profile.name.split(' (')[0]}'s workspace`
+                      : 'Full workspace (14+)'}
+                  </strong>
+                  <div style={{ fontSize: 12.5, marginTop: 2 }}>{sourceNote} · set automatically from the profile, no manual toggle.</div>
+                  <div style={{ fontSize: 12.5, marginTop: 2 }}>
+                    {isExploration
+                      ? 'In Student mode the Overview leads with the 4–6 years before entry stage, and UCAS drafting, timed drills and interview playbooks stay tucked away. Educators always see the full console.'
+                      : 'Every student tab — including UCAS drafting, timed drills and interview playbooks — is available.'}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
           <div className="grid-2">
             <div className="field">
               <label htmlFor="p-loc">Location (City, Country)</label>

@@ -24,6 +24,7 @@ import { AppMode, OAIPState, StudentProfile } from './types';
 import { INITIAL_SYNTHETIC_PROFILES } from './data/curriculum';
 import { LAST_VERIFIED_DATE } from './data/officialRules';
 import { validateBackupPayload } from './utils/backupValidation';
+import { isExplorationBlockedTab, resolveProfileAgeBand } from './utils/ageBand';
 import { OverviewTab } from './components/OverviewTab';
 import { ProfileTab } from './components/ProfileTab';
 import { CoursesTab } from './components/CoursesTab';
@@ -156,6 +157,19 @@ export default function App() {
 
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
+
+  // Age band is derived automatically from the active profile: under 14 (or
+  // Years 7–9 when age is blank) gets Exploration mode with application-only
+  // tools collapsed; 14+ keeps the full workspace. Educators always see everything.
+  const ageBand = resolveProfileAgeBand(activeProfile);
+  const explorationMode = state.mode === 'student' && ageBand === 'exploration';
+  const visibleTab = explorationMode && isExplorationBlockedTab(activeTab) ? 'overview' : activeTab;
+
+  useEffect(() => {
+    if (explorationMode && isExplorationBlockedTab(activeTab)) {
+      setActiveTab('overview');
+    }
+  }, [explorationMode, activeTab]);
 
   const updateActiveProfile = (updated: StudentProfile) => {
     setState((prev) => ({
@@ -347,7 +361,10 @@ export default function App() {
         { id: 'enrichment', label: 'Enrichment & China', icon: Globe }
       ];
 
-  const navItems = state.mode === 'student' ? studentNav : educatorNav;
+  const studentNavItems = explorationMode
+    ? studentNav.filter((item) => !isExplorationBlockedTab(item.id))
+    : studentNav;
+  const navItems = state.mode === 'student' ? studentNavItems : educatorNav;
 
   const handleNav = (id: string) => {
     setActiveTab(id);
@@ -507,7 +524,7 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'overview' && (
+          {visibleTab === 'overview' && (
             <OverviewTab
               mode={state.mode}
               profile={activeProfile}
@@ -519,7 +536,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'profile' && (
+          {visibleTab === 'profile' && (
             <ProfileTab
               mode={state.mode}
               profile={activeProfile}
@@ -530,7 +547,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'courses' && (
+          {visibleTab === 'courses' && (
             <CoursesTab
               profile={activeProfile}
               onSelectCourse={(courseId) => {
@@ -540,23 +557,23 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'roadmap' && (
+          {visibleTab === 'roadmap' && (
             <RoadmapTab profile={activeProfile} onUpdate={updateActiveProfile} />
           )}
 
-          {activeTab === 'application' && (
+          {visibleTab === 'application' && (
             <ApplicationTab profile={activeProfile} onUpdate={updateActiveProfile} />
           )}
 
-          {activeTab === 'playbooks' && (
+          {visibleTab === 'playbooks' && (
             <PlaybooksTab profile={activeProfile} onUpdate={updateActiveProfile} />
           )}
 
-          {activeTab === 'enrichment' && <EnrichmentGlobalTab />}
+          {visibleTab === 'enrichment' && <EnrichmentGlobalTab />}
 
-          {activeTab === 'evidence' && <EvidenceTab />}
+          {visibleTab === 'evidence' && <EvidenceTab />}
 
-          {activeTab === 'workshops' && <WorkshopsTab />}
+          {visibleTab === 'workshops' && <WorkshopsTab />}
         </main>
       </div>
 

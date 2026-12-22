@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckSquare, Plus, Square, Trash2 } from 'lucide-react';
 import { EvidenceEntry, StudentProfile } from '../types';
 import { LONGITUDINAL_STAGES } from '../data/curriculum';
+import { resolveAgeBand } from '../utils/ageBand';
 
 interface RoadmapTabProps {
   profile: StudentProfile;
@@ -61,6 +62,70 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
     });
   };
 
+  const explorationMode = resolveAgeBand(profile.age, profile.schoolStage).band === 'exploration';
+  const currentStage = LONGITUDINAL_STAGES[0];
+
+  const renderStageCard = (stage: (typeof LONGITUDINAL_STAGES)[number]) => {
+    const doneCount = stage.checklist.filter((c) => profile.completedChecklistIds.includes(c.id)).length;
+    const pct = Math.round((doneCount / stage.checklist.length) * 100);
+    return (
+      <div className="panel stack-sm" key={stage.id}>
+        <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
+          <h2 className="panel-title">{stage.windowLabel}</h2>
+          <span className="badge badge-neutral">
+            {doneCount}/{stage.checklist.length} done
+          </span>
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--ink-soft)' }}>{stage.ukEquivalent}</div>
+        <div className="bar-track">
+          <div className="bar-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 13, color: 'var(--ink-muted)' }}>
+          {stage.objectives.map((o) => (
+            <li key={o}>{o}</li>
+          ))}
+        </ul>
+        <div className="stack-sm" style={{ marginTop: 4 }}>
+          {stage.checklist.map((ck) => {
+            const done = profile.completedChecklistIds.includes(ck.id);
+            return (
+              <div
+                key={ck.id}
+                role="checkbox"
+                aria-checked={done}
+                tabIndex={0}
+                className={`checklist-row ${done ? 'done' : ''}`}
+                onClick={() => toggleCheck(ck.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleCheck(ck.id);
+                  }
+                }}
+              >
+                {done ? (
+                  <CheckSquare size={17} style={{ color: 'var(--teal)', flexShrink: 0, marginTop: 2 }} />
+                ) : (
+                  <Square size={17} style={{ color: 'var(--ink-soft)', flexShrink: 0, marginTop: 2 }} />
+                )}
+                <div style={{ flex: 1 }}>
+                  <span className="ck-text" style={{ fontSize: 13.5 }}>{ck.text}</span>
+                </div>
+                <span
+                  className={`badge ${
+                    ck.priority === 'Mandatory' ? 'badge-navy' : 'badge-neutral'
+                  }`}
+                >
+                  {ck.priority}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="stack-md">
       <div className="page-header">
@@ -72,68 +137,26 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
         </div>
       </div>
 
-      <div className="grid-2">
-        {LONGITUDINAL_STAGES.map((stage) => {
-          const doneCount = stage.checklist.filter((c) => profile.completedChecklistIds.includes(c.id)).length;
-          const pct = Math.round((doneCount / stage.checklist.length) * 100);
-          return (
-            <div className="panel stack-sm" key={stage.id}>
-              <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-                <h2 className="panel-title">{stage.windowLabel}</h2>
-                <span className="badge badge-neutral">
-                  {doneCount}/{stage.checklist.length} done
-                </span>
-              </div>
-              <div style={{ fontSize: 12.5, color: 'var(--ink-soft)' }}>{stage.ukEquivalent}</div>
-              <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${pct}%` }} />
-              </div>
-              <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 13, color: 'var(--ink-muted)' }}>
-                {stage.objectives.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ul>
-              <div className="stack-sm" style={{ marginTop: 4 }}>
-                {stage.checklist.map((ck) => {
-                  const done = profile.completedChecklistIds.includes(ck.id);
-                  return (
-                    <div
-                      key={ck.id}
-                      role="checkbox"
-                      aria-checked={done}
-                      tabIndex={0}
-                      className={`checklist-row ${done ? 'done' : ''}`}
-                      onClick={() => toggleCheck(ck.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          toggleCheck(ck.id);
-                        }
-                      }}
-                    >
-                      {done ? (
-                        <CheckSquare size={17} style={{ color: 'var(--teal)', flexShrink: 0, marginTop: 2 }} />
-                      ) : (
-                        <Square size={17} style={{ color: 'var(--ink-soft)', flexShrink: 0, marginTop: 2 }} />
-                      )}
-                      <div style={{ flex: 1 }}>
-                        <span className="ck-text" style={{ fontSize: 13.5 }}>{ck.text}</span>
-                      </div>
-                      <span
-                        className={`badge ${
-                          ck.priority === 'Mandatory' ? 'badge-navy' : 'badge-neutral'
-                        }`}
-                      >
-                        {ck.priority}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+      {explorationMode ? (
+        <>
+          <div className="notice notice-navy">
+            <div>
+              <strong>Exploration mode (under 14).</strong> Your age band is set automatically from your profile, so the road starts at <strong>{currentStage.windowLabel}</strong>. Later stages stay collapsed below as a preview; application tools unlock automatically at 14 or Year 10.
             </div>
-          );
-        })}
-      </div>
+          </div>
+          {renderStageCard(currentStage)}
+          <details className="panel">
+            <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+              Later stages (Years 10–13) — preview only
+            </summary>
+            <div className="grid-2" style={{ marginTop: 12 }}>
+              {LONGITUDINAL_STAGES.slice(1).map(renderStageCard)}
+            </div>
+          </details>
+        </>
+      ) : (
+        <div className="grid-2">{LONGITUDINAL_STAGES.map(renderStageCard)}</div>
+      )}
 
       <div className="panel">
         <div className="panel-header">
@@ -141,7 +164,9 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
           <span className="badge badge-teal">{profile.evidenceJournal.length} reflection(s) saved locally</span>
         </div>
         <p style={{ color: 'var(--ink-muted)', fontSize: 13.5, marginBottom: 14 }}>
-          Record genuine thinking—what surprised you, what you questioned, and how your reasoning changed. Later, these notes form authentic raw material for your 3-question UCAS draft and interview discussions.
+          {explorationMode
+            ? 'Record genuine thinking—what surprised you, what you questioned, and how your reasoning changed. At this stage it is simply a curiosity log: there is no draft to fill in, and nobody else reads it unless you choose to share it.'
+            : 'Record genuine thinking—what surprised you, what you questioned, and how your reasoning changed. Later, these notes form authentic raw material for your 3-question UCAS draft and interview discussions.'}
         </p>
 
         <form onSubmit={addEvidence} className="stack-sm" style={{ marginBottom: 20 }}>

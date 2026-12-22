@@ -75,6 +75,7 @@ To regenerate or add live UI screenshots after running `npm run build`, run `npm
 ## Key features
 
 - **Dual-mode workspace:** Switch between **Student** view and **Educator & Coach Console** from the top bar.
+- **Automatic Exploration mode (under 14):** The age band is derived from the profile — no manual toggle. A 9-year-old (or any student under 14, or Years 7–9 when age is blank) lands in Student mode on the **4–6 years before entry** stage, with UCAS drafting, timed drills and interview playbooks tucked away; a 16-year-old keeps every tab and tool. Later roadmap stages stay visible as a collapsed preview, and the Educator & Coach Console is never gated. With no readable age or stage the app fails open to the full workspace.
 - **Local-first privacy:** Profiles, journals, drafts, and notes stay in browser `localStorage` (`oaip_workspace_v1`). Export and import validated JSON backups any time, with zero server uploads.
 - **64 Oxford & Cambridge course routes:** Eligibility checker, entry-year deadline engine, and RFC 5545-safe `.ics` calendar export (including China/HK/Macau ESAT sitting windows).
 - **40 global qualification systems across 8 regions:** UK & Ireland, International, East & Southeast Asia, South Asia, Americas, Europe, Middle East & Africa, and Oceania — with honest `Verify current cycle page` flags and official Oxford/Cambridge links instead of fabricated conversions.

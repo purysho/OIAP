@@ -52,4 +52,28 @@ test.describe('OAIP production build smoke tests', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(overflow).toBe(false);
   });
+
+  test('Exploration mode follows the profile age band automatically (13-year-old gated, 16-year-old keeps everything)', async ({ page }) => {
+    await page.goto('/');
+    const profileSelect = page.getByLabel('Select active student profile');
+
+    // Mei Lin (16, Year 12) is the default profile: full workspace.
+    await expect(profileSelect).toHaveValue('stu-mei');
+    await expect(page.getByRole('button', { name: 'UCAS & Test Prep', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Interviews & Playbooks', exact: true })).toBeVisible();
+
+    // Leo Carter (13, Year 8) lands on the 4–6 years before entry view with application tabs hidden.
+    await profileSelect.selectOption('stu-leo');
+    await expect(page.getByText(/Exploration mode \(age 13\)/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your stage: 4–6 years before entry', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'UCAS & Test Prep', exact: true })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Interviews & Playbooks', exact: true })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Roadmap & Journal', exact: true })).toBeVisible();
+
+    // Switching back to a 16-year-old restores every tab with no manual toggle.
+    await profileSelect.selectOption('stu-mei');
+    await expect(page.getByRole('button', { name: 'UCAS & Test Prep', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Interviews & Playbooks', exact: true })).toBeVisible();
+    await expect(page.getByText(/Exploration mode \(age 13\)/)).toBeHidden();
+  });
 });

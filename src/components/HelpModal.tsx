@@ -104,6 +104,12 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose, language })
                 ? '在「路线图与日志」记录真实阅读与探究，关联至 UCAS 三问草稿，并用定时题库与错题本持续复盘。'
                 : 'Record genuine reading/projects in your Evidence Journal, map them to the 3-question UCAS planner, and track timed drills and interview practice.'}
             </li>
+            <li>
+              <strong>{isZh ? '年龄分段自动生效：' : 'Age band is automatic:'}</strong>{' '}
+              {isZh
+                ? '档案年龄未满 14 岁（未填年龄时按 7–9 年级学段判断）时，学生模式默认进入「探索模式」，从「入学前 4–6 年」阶段开始，并收起 UCAS 草稿、计时练习与面试工具；年满 14 岁自动恢复完整工作区。教师 / 顾问控制台始终显示全部内容。'
+                : 'Under 14 (or Years 7–9 when age is blank) in Student mode starts in Exploration mode on the 4–6 years before entry stage, with UCAS drafting, timed drills and interview playbooks tucked away; 14+ restores the full workspace. The Educator & Coach Console always shows everything.'}
+            </li>
           </ol>
         </div>
 

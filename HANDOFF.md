@@ -9,6 +9,7 @@ This document summarises what is complete, what is deliberately unverified or ou
   - **Web/PWA:** top-bar **Install app** button appears when the browser fires `beforeinstallprompt` (Chrome/Edge) and triggers the native install prompt; hidden in the desktop app.
   - **Desktop:** five fixed installer asset names (`OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`) plus `SHA256SUMS.txt`. README badges are intentionally labelled **pending** until the `v1.0.0` tag publishes the release (**release first, buttons second**).
 - **Persistence:** Client-side `localStorage` (`oaip_workspace_v1`) in the browser or the desktop app's local profile, with validated JSON backup/restore (`src/utils/backupValidation.ts`). Zero backend, zero database, zero secrets.
+- **Exploration mode (automatic age band):** `src/utils/ageBand.ts` computes the band from the profile — under 14 (or Years/Grades 7–9, MYP, KS3 when age is blank) → exploration; 14+ or no readable signal → standard. There is no stored `ageBand` field and no manual toggle. In Student mode only, exploration hides `UCAS & Test Prep` and `Interviews & Playbooks` from the nav, redirects those tabs to Overview, leads Overview with the **4–6 years before entry** stage and collapses later roadmap stages; the Educator Console is never gated. Changing the age to 14+ (or lowering it) switches the view immediately.
 - **Automated workflows:**
   - `.github/workflows/ci.yml` — typecheck (`npm run typecheck`), unit/PDF/desktop-contract tests (`npm test` → `bun test tests/*.test.ts`), production build (`npm run build`), and Chromium E2E (`npm run test:e2e` via `playwright.config.js` + `scripts/serve-dist.mjs`).
   - `.github/workflows/pages.yml` — builds `dist/` and deploys to GitHub Pages via `actions/deploy-pages@v4` on pushes to `main`.
@@ -22,7 +23,8 @@ This document summarises what is complete, what is deliberately unverified or ou
 5. **Global qualifications (40 systems across 8 regions):** Only baseline UK, IB, and Gaokao entries carry the `2026–27 baseline` verification flag. Newly added international qualifications are labelled `Verify current cycle page` with direct official Oxford and Cambridge links.
 6. **Playwright E2E in CI vs. sandbox:** `tests/e2e.spec.js` is committed and wired into `.github/workflows/ci.yml` (`e2e` job with `npx playwright install --with-deps chromium`). In restricted sandbox environments without Chromium system libraries, GitHub Actions CI is the authoritative E2E runner.
 7. **Offline preview font request:** In offline or desktop contexts, the external Google Fonts stylesheet request is blocked / fails and the UI falls back to its local/system font stack. Exported worksheet PDFs use bundled local TTF subsets under `public/fonts/` and are unaffected.
-8. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
+8. **Exploration mode is a view rule, not a lock:** it relies on the age/school stage typed into the local profile and applies only to Student mode; anyone using the Educator & Coach Console or clearing `age`/stage to something unreadable sees the full workspace (the default is fail-open by design). It is not parental-control software or a safeguarding measure.
+9. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
 
 ## Verification commands
 ```bash
