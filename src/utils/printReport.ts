@@ -1,12 +1,18 @@
 import { StudentProfile } from '../types';
+import {
+  countVerifiedJournalEntries,
+  getSkillPortfolioCoverage
+} from '../data/futureSkills';
 
 export interface PrintReportAppendix {
   heading: string;
   studentName: string;
   checklistSummary: string[];
   ucasSummary: string[];
+  skillsSummary: string[];
   mappedEvidence: { question: 'Q1' | 'Q2' | 'Q3'; mappedCount: number; cues: string[] }[];
   recentErrors: string[];
+  externalReviewsSummary: string[];
 }
 
 /**
@@ -34,6 +40,21 @@ export function buildPrintReportAppendix(profile: StudentProfile): PrintReportAp
       `${err.testName} · ${err.topic} (${err.errorType}, ${err.date}): ${err.note} — Fix: ${err.fixAction}`
   );
 
+  const externalReviewsSummary = (profile.externalReviews ?? []).map(
+    (r) =>
+      `${r.reviewerName} (${r.reviewedAt}, draft hash ${r.lockedDraftHash}): ${r.comment}`
+  );
+
+  const masteryDueCount = profile.testErrorLog.filter((e) => e.status !== 'cleared').length;
+  const skillCoverage = getSkillPortfolioCoverage(profile);
+  const verifiedJournalCount = countVerifiedJournalEntries(profile);
+  const skillsSummary = [
+    `Future-skills evidence: ${skillCoverage
+      .map((s) => `${s.label.split(' ')[0].replace(/[,&]+$/, '')} ${s.entryCount}`)
+      .join(' · ')}`,
+    `Journal entries with an AI/summary verification note: ${verifiedJournalCount}`
+  ];
+
   return {
     heading: 'Detailed Progress Appendix (Printed Report)',
     studentName: profile.name,
@@ -42,7 +63,9 @@ export function buildPrintReportAppendix(profile: StudentProfile): PrintReportAp
       `Written work & portfolio checklist: ${wwDone} / 5`,
       `Reference & predicted-grades checklist: ${refDone} / 5`,
       `Evidence Journal entries logged: ${profile.evidenceJournal.length}`,
-      `Interview observations logged: ${profile.interviewObservations.length}`
+      `Interview observations logged: ${profile.interviewObservations.length}`,
+      `Active mastery-queue errors: ${masteryDueCount}`,
+      `Locked external reviews: ${externalReviewsSummary.length}`
     ],
     ucasSummary: [
       `Total character count: ${totalChars} / 4,000`,
@@ -50,7 +73,9 @@ export function buildPrintReportAppendix(profile: StudentProfile): PrintReportAp
       `AI-use declaration confirmed: ${ps.aiUseDeclarationConfirmed ? 'Yes' : 'Not yet'}`,
       `Last draft update: ${ps.lastUpdated || '—'}`
     ],
+    skillsSummary,
     mappedEvidence,
-    recentErrors
+    recentErrors,
+    externalReviewsSummary
   };
 }

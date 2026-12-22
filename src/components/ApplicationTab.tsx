@@ -23,6 +23,9 @@ import {
   UcasReviewChecks
 } from '../types';
 import { COURSE_RULES } from '../data/officialRules';
+import { StatementCritiquePanel } from './StatementCritiquePanel';
+import { MasteryQueuePanel } from './MasteryQueuePanel';
+import { ReviewHandoffPanel } from './ReviewHandoffPanel';
 
 interface ApplicationTabProps {
   profile: StudentProfile;
@@ -448,6 +451,14 @@ export const ApplicationTab: React.FC<ApplicationTabProps> = ({ profile, onUpdat
             )}
           </div>
 
+          <StatementCritiquePanel profile={profile} />
+
+          <ReviewHandoffPanel
+            mode="student"
+            profile={profile}
+            onUpdate={onUpdate}
+          />
+
           <div className="panel stack-sm">
             <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
               <div>
@@ -814,9 +825,11 @@ export const ApplicationTab: React.FC<ApplicationTabProps> = ({ profile, onUpdat
       )}
 
       {sub === 'errors' && (
-        <div className="panel stack-md">
-          <div>
-            <h2 className="panel-title">Structured Test Error Log</h2>
+        <div className="stack-md">
+          <MasteryQueuePanel profile={profile} onUpdate={onUpdate} />
+          <div className="panel stack-md">
+            <div>
+              <h2 className="panel-title">Structured Test Error Log</h2>
             <p className="field-hint" style={{ marginTop: 4 }}>
               Classify every error untimed before adding strict speed drills.
             </p>
@@ -933,6 +946,7 @@ export const ApplicationTab: React.FC<ApplicationTabProps> = ({ profile, onUpdat
               </table>
             </div>
           )}
+          </div>
         </div>
       )}
     </div>

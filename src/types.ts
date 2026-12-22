@@ -1,3 +1,5 @@
+import type { FutureSkillId } from './data/futureSkills';
+
 export type AppMode = 'student' | 'educator';
 
 export type University = 'Oxford' | 'Cambridge' | 'Both';
@@ -73,6 +75,14 @@ export interface EvidenceEntry {
   difficultyAndFeedback: string;
   nextQuestion: string;
   linkedCourse: string;
+  skillTags?: FutureSkillId[];
+  verifiedNote?: string;
+}
+
+export interface MasteryAttempt {
+  date: string;
+  correct: boolean;
+  reflection: string;
 }
 
 export interface TestErrorEntry {
@@ -90,6 +100,120 @@ export interface TestErrorEntry {
     | 'Anxiety / pacing';
   note: string;
   fixAction: string;
+  status?: 'open' | 'cleared';
+  reviewCount?: number;
+  nextReviewDate?: string;
+  clearedAt?: string;
+  attempts?: MasteryAttempt[];
+}
+
+export interface WeeklyTask {
+  id: string;
+  title: string;
+  reason: string;
+  source: 'mastery' | 'error' | 'evidence' | 'deadline' | 'checklist' | 'exploration' | 'custom';
+  targetTab?: string;
+  deferredCount: number;
+  status: 'open' | 'done' | 'deferred';
+  completedAt?: string;
+}
+
+export interface WeeklySession {
+  id: string;
+  weekKey: string;
+  createdAt: string;
+  completedAt?: string;
+  tasks: WeeklyTask[];
+}
+
+export interface SocraticConceptState {
+  conceptId: string;
+  kitId: string;
+  level: 0 | 1 | 2 | 3;
+  nextReviewDate: string;
+  lastPracticedAt: string;
+  customLexicon?: string[];
+}
+
+export interface InterviewDojoAttempt {
+  id: string;
+  date: string;
+  promptId: string;
+  promptTitle: string;
+  playbookId: string;
+  mode: 'practice' | 'mock' | 'review';
+  answerText: string;
+  reanswerText?: string;
+  pausesCount: number;
+  restartsCount: number;
+  anchorScores: {
+    clarity: number;
+    reasoning: number;
+    evidence: number;
+    adaptability: number;
+  };
+  demonstratedMoves: string[];
+  hintedMoves: string[];
+  objectionShown: boolean;
+  nextStep: string;
+}
+
+export type PrepItemStatus = 'saved' | 'doing' | 'done' | 'skip';
+
+export interface ReviewRubricScores {
+  specificity: number;
+  reflection: number;
+  evidence: number;
+  structure: number;
+  authenticity: number;
+}
+
+export interface ExternalReviewRecord {
+  id: string;
+  requestId: string;
+  snapshotId?: string;
+  draftLabel: string;
+  reviewerName: string;
+  reviewedAt: string;
+  kind: 'ucas' | 'interview';
+  scores: ReviewRubricScores;
+  comment: string;
+  lockedDraftHash: string;
+  lockedAt: string;
+}
+
+export interface ReviewRequestPayload {
+  schemaVersion: 'oaip-review-request-v1';
+  requestId: string;
+  studentName: string;
+  chosenCourseId: string;
+  entryYear: string;
+  kind: 'ucas' | 'interview';
+  createdAt: string;
+  draftLabel: string;
+  lockedDraftHash: string;
+  snapshot: {
+    q1: string;
+    q2: string;
+    q3: string;
+    totalChars: number;
+    evidenceCounts: { q1: number; q2: number; q3: number };
+  };
+  selfScores: ReviewRubricScores;
+  practiceSummary: string[];
+}
+
+export interface ReviewReplyPayload {
+  schemaVersion: 'oaip-review-reply-v1';
+  requestId: string;
+  studentName: string;
+  lockedDraftHash: string;
+  draftLabel: string;
+  reviewerName: string;
+  reviewedAt: string;
+  kind: 'ucas' | 'interview';
+  scores: ReviewRubricScores;
+  comment: string;
 }
 
 export interface TimedDrillEntry {
@@ -198,6 +322,12 @@ export interface StudentProfile {
   ucasDraftHistory?: UcasDraftSnapshot[];
   ucasReviewChecks?: UcasReviewChecks;
   educatorAssignments?: EducatorAssignment[];
+  weeklySessions?: WeeklySession[];
+  socraticProgress?: SocraticConceptState[];
+  dojoAttempts?: InterviewDojoAttempt[];
+  prepTracker?: Record<string, PrepItemStatus>;
+  prepChecklistIds?: string[];
+  externalReviews?: ExternalReviewRecord[];
   updatedAt: string;
 }
 

@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { CheckSquare, Plus, Square, Trash2 } from 'lucide-react';
 import { EvidenceEntry, StudentProfile } from '../types';
 import { LONGITUDINAL_STAGES } from '../data/curriculum';
+import {
+  FUTURE_SKILL_CLUSTERS,
+  FutureSkillId,
+  MAX_EVIDENCE_SKILL_TAGS
+} from '../data/futureSkills';
 import { resolveAgeBand } from '../utils/ageBand';
 
 interface RoadmapTabProps {
@@ -16,6 +21,16 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
   const [findings, setFindings] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [nextQuestion, setNextQuestion] = useState('');
+  const [skillTags, setSkillTags] = useState<FutureSkillId[]>([]);
+  const [verifiedNote, setVerifiedNote] = useState('');
+
+  const toggleSkillTag = (id: FutureSkillId) => {
+    setSkillTags((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= MAX_EVIDENCE_SKILL_TAGS) return prev;
+      return [...prev, id];
+    });
+  };
 
   const toggleCheck = (id: string) => {
     const exists = profile.completedChecklistIds.includes(id);
@@ -40,7 +55,9 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
       findings: findings.trim(),
       difficultyAndFeedback: difficulty.trim() || 'To reflect on later',
       nextQuestion: nextQuestion.trim() || 'Follow-up inquiry pending',
-      linkedCourse: profile.chosenCourseId
+      linkedCourse: profile.chosenCourseId,
+      ...(skillTags.length > 0 ? { skillTags } : {}),
+      ...(verifiedNote.trim() ? { verifiedNote: verifiedNote.trim().slice(0, 500) } : {})
     };
     onUpdate({
       ...profile,
@@ -53,6 +70,8 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
     setFindings('');
     setDifficulty('');
     setNextQuestion('');
+    setSkillTags([]);
+    setVerifiedNote('');
   };
 
   const deleteEvidence = (id: string) => {
@@ -234,6 +253,40 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
               />
             </div>
           </div>
+          <div className="field">
+            <label>Which habits did this use? (optional, up to {MAX_EVIDENCE_SKILL_TAGS})</label>
+            <div className="row-wrap" style={{ gap: 6, marginTop: 4 }}>
+              {FUTURE_SKILL_CLUSTERS.map((cluster) => {
+                const selected = skillTags.includes(cluster.id);
+                const disabled = !selected && skillTags.length >= MAX_EVIDENCE_SKILL_TAGS;
+                return (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={disabled}
+                    className={`btn btn-sm ${selected ? 'btn-primary' : ''}`}
+                    onClick={() => toggleSkillTag(cluster.id)}
+                  >
+                    {cluster.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="ev-verified">
+              If you used AI or a summary, what did you check against the original? (optional)
+            </label>
+            <input
+              id="ev-verified"
+              className="input"
+              maxLength={500}
+              placeholder="e.g. Checked the statistic against p. 36 of the original; the summary had the year wrong."
+              value={verifiedNote}
+              onChange={(e) => setVerifiedNote(e.target.value)}
+            />
+          </div>
           <div>
             <button type="submit" className="btn btn-primary">
               <Plus size={15} /> Save reflection to journal
@@ -266,8 +319,25 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({ profile, onUpdate }) => 
                     <Trash2 size={13} />
                   </button>
                 </div>
+                {ev.skillTags && ev.skillTags.length > 0 && (
+                  <div className="row-wrap" style={{ gap: 6, marginBottom: 6 }}>
+                    {ev.skillTags.map((tagId) => {
+                      const meta = FUTURE_SKILL_CLUSTERS.find((c) => c.id === tagId);
+                      return (
+                        <span key={tagId} className="badge badge-teal">
+                          {meta ? meta.label : tagId}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 <p style={{ fontSize: 13.5, marginBottom: 4 }}><strong>Question:</strong> {ev.initialQuestion}</p>
                 <p style={{ fontSize: 13.5, marginBottom: 4 }}><strong>Findings:</strong> {ev.findings}</p>
+                {ev.verifiedNote && (
+                  <p style={{ fontSize: 13, marginBottom: 4, color: 'var(--teal)' }}>
+                    <strong>Source check:</strong> {ev.verifiedNote}
+                  </p>
+                )}
                 <p style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
                   <strong>Difficulty / revision:</strong> {ev.difficultyAndFeedback} · <strong>Next:</strong> {ev.nextQuestion}
                 </p>

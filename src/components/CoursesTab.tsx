@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, Download, ExternalLink, Search } from 'lucide-react';
 import { StudentProfile } from '../types';
 import { ADMISSION_TESTS, COURSE_RULES, LAST_VERIFIED_DATE } from '../data/officialRules';
+import { getCourseKitSummary } from '../data/courseKits';
 import { buildICS, generateEntryYearDeadlines } from '../utils/deadlineEngine';
 
 interface CoursesTabProps {
@@ -143,6 +144,18 @@ export const CoursesTab: React.FC<CoursesTabProps> = ({ profile, onSelectCourse 
                         </div>
                         <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>
                           {c.degree} · {c.duration} · {c.subjectFamily}
+                        </div>
+                        <div style={{ marginTop: 3 }}>
+                          <span
+                            className={`badge ${
+                              getCourseKitSummary(c).depth === 'Flagship'
+                                ? 'badge-teal'
+                                : 'badge-neutral'
+                            }`}
+                            style={{ fontSize: 10.5 }}
+                          >
+                            {getCourseKitSummary(c).label}
+                          </span>
                         </div>
                         <a href={c.officialUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
                           Official page <ExternalLink size={11} />

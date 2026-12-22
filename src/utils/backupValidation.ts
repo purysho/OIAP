@@ -1,12 +1,24 @@
 import {
   EducatorAssignment,
+  EvidenceEntry,
+  ExternalReviewRecord,
+  InterviewDojoAttempt,
   OAIPState,
+  PrepItemStatus,
+  SocraticConceptState,
   StudentProfile,
   TimedDrillEntry,
   UcasDraftSnapshot,
   UcasEvidenceMap,
-  UcasReviewChecks
+  UcasReviewChecks,
+  WeeklySession,
+  WeeklyTask
 } from '../types';
+import {
+  FUTURE_SKILL_IDS,
+  FutureSkillId,
+  MAX_EVIDENCE_SKILL_TAGS
+} from '../data/futureSkills';
 
 export interface BackupValidationResult {
   ok: true;
@@ -112,6 +124,169 @@ function normalizeAssignments(v: unknown): EducatorAssignment[] {
     }));
 }
 
+function normalizeWeeklySessions(v: unknown): WeeklySession[] {
+  if (!Array.isArray(v)) return [];
+  const validSources = new Set<WeeklyTask['source']>([
+    'mastery',
+    'error',
+    'evidence',
+    'deadline',
+    'checklist',
+    'exploration',
+    'custom'
+  ]);
+  const validStatuses = new Set<WeeklyTask['status']>(['open', 'done', 'deferred']);
+  return v
+    .filter((item): item is Record<string, unknown> => isObject(item) && typeof item.id === 'string')
+    .map((item) => ({
+      id: asString(item.id),
+      weekKey: asString(item.weekKey, ''),
+      createdAt: asString(item.createdAt, ''),
+      completedAt: typeof item.completedAt === 'string' && item.completedAt ? item.completedAt : undefined,
+      tasks: Array.isArray(item.tasks)
+        ? item.tasks
+            .filter((t): t is Record<string, unknown> => isObject(t) && typeof t.id === 'string')
+            .map((t) => ({
+              id: asString(t.id),
+              title: asString(t.title, ''),
+              reason: asString(t.reason, ''),
+              source: validSources.has(t.source as WeeklyTask['source'])
+                ? (t.source as WeeklyTask['source'])
+                : 'custom',
+              targetTab: typeof t.targetTab === 'string' && t.targetTab ? t.targetTab : undefined,
+              deferredCount: asNumber(t.deferredCount, 0),
+              status: validStatuses.has(t.status as WeeklyTask['status'])
+                ? (t.status as WeeklyTask['status'])
+                : 'open',
+              completedAt: typeof t.completedAt === 'string' && t.completedAt ? t.completedAt : undefined
+            }))
+        : []
+    }));
+}
+
+function normalizeSocraticProgress(v: unknown): SocraticConceptState[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((item): item is Record<string, unknown> => isObject(item) && typeof item.conceptId === 'string')
+    .map((item) => {
+      const rawLevel = asNumber(item.level, 0);
+      const level = (Math.min(3, Math.max(0, Math.round(rawLevel))) as 0 | 1 | 2 | 3);
+      return {
+        conceptId: asString(item.conceptId),
+        kitId: asString(item.kitId, ''),
+        level,
+        nextReviewDate: asString(item.nextReviewDate, ''),
+        lastPracticedAt: asString(item.lastPracticedAt, ''),
+        customLexicon: asStringArray(item.customLexicon)
+      };
+    });
+}
+
+function normalizeDojoAttempts(v: unknown): InterviewDojoAttempt[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((item): item is Record<string, unknown> => isObject(item) && typeof item.id === 'string')
+    .map((item) => {
+      const scores = isObject(item.anchorScores) ? item.anchorScores : {};
+      return {
+        id: asString(item.id),
+        date: asString(item.date, ''),
+        promptId: asString(item.promptId, ''),
+        promptTitle: asString(item.promptTitle, ''),
+        playbookId: asString(item.playbookId, ''),
+        mode: item.mode === 'mock' || item.mode === 'review' ? item.mode : 'practice',
+        answerText: asString(item.answerText, ''),
+        reanswerText: typeof item.reanswerText === 'string' ? item.reanswerText : undefined,
+        pausesCount: asNumber(item.pausesCount, 0),
+        restartsCount: asNumber(item.restartsCount, 0),
+        anchorScores: {
+          clarity: Math.min(4, Math.max(0, asNumber(scores.clarity, 0))),
+          reasoning: Math.min(4, Math.max(0, asNumber(scores.reasoning, 0))),
+          evidence: Math.min(4, Math.max(0, asNumber(scores.evidence, 0))),
+          adaptability: Math.min(4, Math.max(0, asNumber(scores.adaptability, 0)))
+        },
+        demonstratedMoves: asStringArray(item.demonstratedMoves),
+        hintedMoves: asStringArray(item.hintedMoves),
+        objectionShown: Boolean(item.objectionShown),
+        nextStep: asString(item.nextStep, '')
+      };
+    });
+}
+
+function normalizePrepTracker(v: unknown): Record<string, PrepItemStatus> {
+  if (!isObject(v)) return {};
+  const valid = new Set<PrepItemStatus>(['saved', 'doing', 'done', 'skip']);
+  const out: Record<string, PrepItemStatus> = {};
+  for (const [key, val] of Object.entries(v)) {
+    if (typeof val === 'string' && valid.has(val as PrepItemStatus)) {
+      out[key] = val as PrepItemStatus;
+    }
+  }
+  return out;
+}
+
+function normalizeExternalReviews(v: unknown): ExternalReviewRecord[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(
+      (item): item is Record<string, unknown> =>
+        isObject(item) && typeof item.id === 'string' && typeof item.lockedDraftHash === 'string'
+    )
+    .map((item) => {
+      const scores = isObject(item.scores) ? item.scores : {};
+      return {
+        id: asString(item.id),
+        requestId: asString(item.requestId, ''),
+        snapshotId: typeof item.snapshotId === 'string' ? item.snapshotId : undefined,
+        draftLabel: asString(item.draftLabel, 'Draft snapshot'),
+        reviewerName: asString(item.reviewerName, 'External reviewer'),
+        reviewedAt: asString(item.reviewedAt, ''),
+        kind: item.kind === 'interview' ? 'interview' : 'ucas',
+        scores: {
+          specificity: Math.min(4, Math.max(1, asNumber(scores.specificity, 1))),
+          reflection: Math.min(4, Math.max(1, asNumber(scores.reflection, 1))),
+          evidence: Math.min(4, Math.max(1, asNumber(scores.evidence, 1))),
+          structure: Math.min(4, Math.max(1, asNumber(scores.structure, 1))),
+          authenticity: Math.min(4, Math.max(1, asNumber(scores.authenticity, 1)))
+        },
+        comment: asString(item.comment, ''),
+        lockedDraftHash: asString(item.lockedDraftHash, ''),
+        lockedAt: asString(item.lockedAt, '')
+      };
+    });
+}
+
+function normalizeEvidenceJournal(v: unknown): EvidenceEntry[] {
+  if (!Array.isArray(v)) return [];
+  const allowedTags = new Set<string>(FUTURE_SKILL_IDS);
+  return v
+    .filter((ev): ev is EvidenceEntry => isObject(ev) && typeof ev.id === 'string')
+    .map((ev) => {
+      const rawTags = Array.isArray(ev.skillTags) ? ev.skillTags : [];
+      const uniqueTags: FutureSkillId[] = [];
+      for (const tag of rawTags) {
+        if (typeof tag === 'string' && allowedTags.has(tag) && !uniqueTags.includes(tag as FutureSkillId)) {
+          uniqueTags.push(tag as FutureSkillId);
+          if (uniqueTags.length >= MAX_EVIDENCE_SKILL_TAGS) break;
+        }
+      }
+      const trimmedVerified =
+        typeof ev.verifiedNote === 'string' ? ev.verifiedNote.trim().slice(0, 500) : '';
+      const next: EvidenceEntry = { ...ev };
+      if (uniqueTags.length > 0) {
+        next.skillTags = uniqueTags;
+      } else {
+        delete next.skillTags;
+      }
+      if (trimmedVerified) {
+        next.verifiedNote = trimmedVerified;
+      } else {
+        delete next.verifiedNote;
+      }
+      return next;
+    });
+}
+
 function normalizeProfile(raw: unknown, index: number): StudentProfile | null {
   if (!isObject(raw)) return null;
   const id = asString(raw.id).trim();
@@ -176,9 +351,7 @@ function normalizeProfile(raw: unknown, index: number): StudentProfile | null {
         : 'Not yet checked',
     educatorOverrideNotes: asString(raw.educatorOverrideNotes, ''),
     completedChecklistIds: asStringArray(raw.completedChecklistIds),
-    evidenceJournal: Array.isArray(raw.evidenceJournal)
-      ? raw.evidenceJournal.filter((ev): ev is StudentProfile['evidenceJournal'][number] => isObject(ev) && typeof ev.id === 'string')
-      : [],
+    evidenceJournal: normalizeEvidenceJournal(raw.evidenceJournal),
     testErrorLog: Array.isArray(raw.testErrorLog)
       ? raw.testErrorLog.filter((err): err is StudentProfile['testErrorLog'][number] => isObject(err) && typeof err.id === 'string')
       : [],
@@ -199,6 +372,12 @@ function normalizeProfile(raw: unknown, index: number): StudentProfile | null {
     ucasDraftHistory: normalizeDraftHistory(raw.ucasDraftHistory),
     ucasReviewChecks: normalizeReviewChecks(raw.ucasReviewChecks),
     educatorAssignments: normalizeAssignments(raw.educatorAssignments),
+    weeklySessions: normalizeWeeklySessions(raw.weeklySessions),
+    socraticProgress: normalizeSocraticProgress(raw.socraticProgress),
+    dojoAttempts: normalizeDojoAttempts(raw.dojoAttempts),
+    prepTracker: normalizePrepTracker(raw.prepTracker),
+    prepChecklistIds: asStringArray(raw.prepChecklistIds),
+    externalReviews: normalizeExternalReviews(raw.externalReviews),
     updatedAt: asString(raw.updatedAt, `${today}-${index}`)
   };
 }

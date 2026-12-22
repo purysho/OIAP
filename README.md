@@ -143,6 +143,7 @@ The desktop app loads the bundled `dist/` through a private `oiap://bundle/` sch
 
 ## Documentation
 
+- [Product roadmap & full feature plan](docs/ROADMAP.md)
 - [Release & GitHub Pages setup](docs/release.md)
 - [Shipping Playbook](docs/SHIPPING-PLAYBOOK.md)
 - [Handoff & known limits](HANDOFF.md)

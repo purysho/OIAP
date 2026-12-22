@@ -3,6 +3,8 @@ import { Clock, Eye, EyeOff, Info, Pause, Play, Plus, RotateCcw, Trash2 } from '
 import { InterviewObservation, StudentProfile } from '../types';
 import { SUBJECT_PLAYBOOKS } from '../data/curriculum';
 import { INTERVIEW_QUESTION_BANK, InterviewQuestion } from '../data/interviewBank';
+import { getCourseKitByPlaybook } from '../data/courseKits';
+import { InterviewDojo } from './InterviewDojo';
 
 interface PlaybooksTabProps {
   profile: StudentProfile;
@@ -168,18 +170,28 @@ export const PlaybooksTab: React.FC<PlaybooksTabProps> = ({ profile, onUpdate })
       </div>
 
       <div className="subtabs" role="tablist" aria-label="Subject playbooks">
-        {SUBJECT_PLAYBOOKS.map((item) => (
-          <button
-            key={item.id}
-            role="tab"
-            aria-selected={selectedId === item.id}
-            className={`subtab ${selectedId === item.id ? 'active' : ''}`}
-            onClick={() => setSelectedId(item.id)}
-          >
-            {item.family}
-          </button>
-        ))}
+        {SUBJECT_PLAYBOOKS.map((item) => {
+          const kit = getCourseKitByPlaybook(item.id);
+          return (
+            <button
+              key={item.id}
+              role="tab"
+              aria-selected={selectedId === item.id}
+              className={`subtab ${selectedId === item.id ? 'active' : ''}`}
+              onClick={() => setSelectedId(item.id)}
+            >
+              {item.family}
+              {kit ? ` (${kit.depth})` : ''}
+            </button>
+          );
+        })}
       </div>
+
+      <InterviewDojo
+        profile={profile}
+        activePlaybookId={pb.id}
+        onUpdate={onUpdate}
+      />
 
       <div className="grid-2">
         <div className="panel stack-sm">

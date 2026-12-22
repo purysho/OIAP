@@ -34,6 +34,7 @@ import { PlaybooksTab } from './components/PlaybooksTab';
 import { EnrichmentGlobalTab } from './components/EnrichmentGlobalTab';
 import { EvidenceTab } from './components/EvidenceTab';
 import { WorkshopsTab } from './components/WorkshopsTab';
+import { PrepCentreTab } from './components/PrepCentreTab';
 import { HelpModal } from './components/HelpModal';
 
 const STORAGE_KEY = 'oaip_workspace_v1';
@@ -326,6 +327,7 @@ export default function App() {
         { id: 'overview', label: '我的总览', icon: LayoutDashboard },
         { id: 'profile', label: '档案与目标', icon: User },
         { id: 'courses', label: '课程与资格', icon: Compass },
+        { id: 'prep', label: '备考与探索中心', icon: GraduationCap },
         { id: 'roadmap', label: '路线图与日志', icon: BookOpen },
         { id: 'application', label: 'UCAS 与笔试', icon: FileText },
         { id: 'playbooks', label: '面试与题库', icon: MessageSquare },
@@ -335,6 +337,7 @@ export default function App() {
         { id: 'overview', label: 'My Overview', icon: LayoutDashboard },
         { id: 'profile', label: 'Profile & Goals', icon: User },
         { id: 'courses', label: 'Courses & Eligibility', icon: Compass },
+        { id: 'prep', label: 'Prep Centre', icon: GraduationCap },
         { id: 'roadmap', label: 'Roadmap & Journal', icon: BookOpen },
         { id: 'application', label: 'UCAS & Test Prep', icon: FileText },
         { id: 'playbooks', label: 'Interviews & Playbooks', icon: MessageSquare },
@@ -554,6 +557,14 @@ export default function App() {
                 updateActiveProfile({ ...activeProfile, chosenCourseId: courseId });
                 showToast('Target course updated and eligibility recalculated.');
               }}
+            />
+          )}
+
+          {visibleTab === 'prep' && (
+            <PrepCentreTab
+              profile={activeProfile}
+              onUpdate={updateActiveProfile}
+              onNavigate={handleNav}
             />
           )}
 

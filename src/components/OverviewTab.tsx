@@ -23,9 +23,16 @@ import { generateEntryYearDeadlines } from '../utils/deadlineEngine';
 import { resolveAgeBand } from '../utils/ageBand';
 import { LAST_VERIFIED_DATE } from '../data/officialRules';
 import { LONGITUDINAL_STAGES, WORKSHOP_MODULES } from '../data/curriculum';
+import {
+  FUTURE_SKILL_CLUSTERS,
+  countVerifiedJournalEntries,
+  getSkillPortfolioCoverage
+} from '../data/futureSkills';
 import { WORKSHEETS } from '../data/worksheets';
 import { buildPrintReportAppendix } from '../utils/printReport';
 import { buildCohortCsv } from '../utils/cohortCsv';
+import { SundaySessionCard } from './SundaySessionCard';
+import { ReviewHandoffPanel } from './ReviewHandoffPanel';
 
 interface OverviewTabProps {
   mode: AppMode;
@@ -256,6 +263,46 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
         </div>
 
+        <div className="panel stack-sm">
+          <div className="panel-header" style={{ marginBottom: 4 }}>
+            <h2 className="panel-title">Future-skills evidence coverage</h2>
+            <span className="badge badge-neutral">Formative only</span>
+          </div>
+          <p style={{ fontSize: 12.5, color: 'var(--ink-muted)', margin: 0 }}>
+            Formative coverage of student-chosen Evidence Journal tags — not an employability score and not used for predictions.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  {FUTURE_SKILL_CLUSTERS.map((c) => (
+                    <th key={c.id} scope="col">{c.label.split(' ')[0].replace(/[,&]+$/, '')}</th>
+                  ))}
+                  <th scope="col">Verified notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {profiles.map((p) => {
+                  const coverage = getSkillPortfolioCoverage(p);
+                  const verifiedCount = countVerifiedJournalEntries(p);
+                  return (
+                    <tr key={p.id}>
+                      <td style={{ fontWeight: 600 }}>{p.name}</td>
+                      {coverage.map((item) => (
+                        <td key={item.clusterId} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {item.entryCount}
+                        </td>
+                      ))}
+                      <td style={{ fontVariantNumeric: 'tabular-nums' }}>{verifiedCount}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div className="grid-2">
           <div className="panel">
             <h3 className="panel-title" style={{ marginBottom: 8 }}>Quick adviser actions</h3>
@@ -423,6 +470,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
           )}
         </div>
+
+        <ReviewHandoffPanel
+          mode="educator"
+          profile={profile}
+          onUpdate={onUpdateProfile}
+        />
       </div>
     );
   }
@@ -504,6 +557,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
         );
       })()}
+
+      <SundaySessionCard
+        profile={profile}
+        onUpdate={onUpdateProfile}
+        onNavigate={onNavigate}
+      />
 
       {!explorationMode && (() => {
         const dl = generateEntryYearDeadlines(profile);
@@ -832,6 +891,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   </ul>
                 </div>
               )}
+            </div>
+
+            <div>
+              <strong>Future-skills evidence summary (external context, formative only)</strong>
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
+                {appendix.skillsSummary.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </div>
 
             {!explorationMode && (

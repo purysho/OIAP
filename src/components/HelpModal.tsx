@@ -149,6 +149,17 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose, language })
           </p>
         </div>
 
+        <div className="stack-sm">
+          <h3 style={{ fontSize: 15 }}>
+            {isZh ? '未来技能（外部背景参考）' : 'Future Skills (external context)'}
+          </h3>
+          <p style={{ fontSize: 13, color: 'var(--ink-muted)', margin: 0 }}>
+            {isZh
+              ? '准备中心中的「未来技能与学习习惯」板块引用世界经济论坛《2027 年未来就业报告》（2026 年 12 月，2026 年 5–9 月对 1,500 余家 500 人以上雇主开展的调研）。它仅作为外部劳动力市场背景，不是牛津或剑桥的招生要求，也不预测录取概率或职业结果。'
+              : 'The Future Skills & Learning Habits lane in Prep Centre draws on the World Economic Forum Future of Jobs Report 2027 (December 2026; May–September 2026 survey of 1,500+ employers with 500+ employees). It is external labour-market context only — never an Oxford or Cambridge admissions requirement, forecast, or employability score.'}
+          </p>
+        </div>
+
         <div className="row-wrap" style={{ justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-soft)' }}>
           <span>Rules baseline: {LAST_VERIFIED_DATE} · 18 expert leads pending live web verification</span>
           <button className="btn btn-primary btn-sm" onClick={onClose}>
