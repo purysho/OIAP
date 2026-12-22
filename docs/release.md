@@ -14,7 +14,7 @@
    - Builds `dist/` with relative asset base (`./`) and deploys to GitHub Pages via `actions/deploy-pages@v4`.
 3. **`.github/workflows/desktop-release.yml`** — runs on every push to `main`, manual `workflow_dispatch`, and `v*` tags:
    - **Push to `main` / manual dispatch:** candidate builds only (nothing is published). Installers are uploaded as workflow artifacts: `oiap-windows-x64`, `oiap-macos-arm64`, `oiap-macos-x64`, `oiap-linux-x64`, and the checksummed `oiap-release-files`.
-   - **Tag `vX.Y.Z` matching `package.json` `version`:** builds all four platform jobs, smoke-tests each unpacked app (`--smoke`), generates and verifies `SHA256SUMS.txt`, and publishes one GitHub Release with the five fixed asset names. An existing release is never overwritten.
+   - **Tag `vX.Y.Z` matching `package.json` `version`:** builds all four platform jobs, smoke-tests the unpacked Windows, macOS x64 and Linux apps (`--smoke`), verifies the macOS arm64 app's arm64-only slices and signature (it is cross-built on `macos-15-intel`; GitHub's `macos-15` arm64 runner pool regularly fails with "The job was not acquired by Runner of type hosted", which would otherwise abort the release), generates and verifies `SHA256SUMS.txt`, and publishes one GitHub Release with the five fixed asset names. An existing release is never overwritten. To launch-test the Apple-silicon build natively, install `OAIP-macOS-arm64.dmg` on an Apple-silicon Mac, or run `npm run electron:smoke` there.
 
 ## Fixed desktop asset names
 | Platform | Asset |

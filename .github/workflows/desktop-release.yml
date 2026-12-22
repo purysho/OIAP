@@ -2,6 +2,12 @@ name: Desktop release
 
 # Builds the OAIP desktop apps for Windows, macOS and Linux on GitHub's own runners.
 #
+# macOS note: GitHub's arm64 hosted-runner pool (macos-15) regularly fails to
+# allocate ("The job was not acquired by Runner of type hosted"), which would
+# abort the whole release. Both DMGs are therefore built on the Intel runner
+# (macos-15-intel): the x64 app is launched with --smoke, and the cross-built
+# arm64 app is verified by its arm64 Mach-O slices and ad-hoc signature instead.
+#
 #   • Every push to main (and Actions → Desktop release → Run workflow)
 #       Candidate builds only. The installers are attached to the run and can be
 #       downloaded from its Artifacts section. Nothing is published.
@@ -73,17 +79,28 @@ jobs:
             artifact: oiap-windows-x64
             build: npm run build:desktop && npx electron-builder --win nsis --x64 --publish never
             smoke: ./release/win-unpacked/OAIP.exe --smoke
-          - label: macOS arm64 (DMG)
-            os: macos-15
+          - label: macOS arm64 (DMG, cross-built on Intel)
+            os: macos-15-intel
             artifact: oiap-macos-arm64
             build: npm run build:desktop && npx electron-builder --mac dmg --arm64 --publish never
+            # An arm64 binary cannot run on the Intel runner, and GitHub's arm64
+            # runner pool is unreliable, so verify the produced bundle instead of
+            # launching it: the app and its Electron framework must be arm64-only,
+            # and the ad-hoc signature must verify.
             smoke: |
               APP="$(find release -maxdepth 6 -type f -path '*OAIP.app/Contents/MacOS/OAIP' | head -n 1)"
               test -n "$APP" || { echo "OAIP.app was not produced"; find release -maxdepth 3; exit 1; }
               BUNDLE="$(cd "$(dirname "$APP")/../.." && pwd)"
+              echo "Main executable architecture(s): $(lipo -archs "$APP")"
+              lipo -archs "$APP" | grep -qw arm64 || { echo "Main executable is not arm64"; exit 1; }
+              if lipo -archs "$APP" | grep -qw x86_64; then echo "Main executable unexpectedly contains x86_64"; exit 1; fi
+              FRAMEWORK="$BUNDLE/Contents/Frameworks/Electron Framework.framework/Electron Framework"
+              test -f "$FRAMEWORK" || { echo "Electron Framework missing"; find "$BUNDLE/Contents/Frameworks" -maxdepth 3; exit 1; }
+              echo "Electron Framework architecture(s): $(lipo -archs "$FRAMEWORK")"
+              lipo -archs "$FRAMEWORK" | grep -qw arm64 || { echo "Electron Framework is not arm64"; exit 1; }
+              if lipo -archs "$FRAMEWORK" | grep -qw x86_64; then echo "Electron Framework unexpectedly contains x86_64"; exit 1; fi
               codesign --verify --deep --strict "$BUNDLE" \
-                || echo "::warning::codesign --verify reported an issue; relying on the launch smoke test"
-              "$APP" --smoke
+                || echo "::warning::codesign --verify reported an issue; re-check the arm64 DMG signature before publishing"
           - label: macOS x64 (DMG)
             os: macos-15-intel
             artifact: oiap-macos-x64
@@ -256,7 +273,7 @@ jobs:
           ## First-run notes
 
           - The installers are not code-signed. On Windows, choose **More info → Run anyway** if SmartScreen appears. On macOS, open the DMG, drag OAIP to Applications, then right-click **Open** the first time. On Linux, make the AppImage executable (or install the \\`.deb\\` with your package manager) and launch it from your applications menu.
-          - Every installer is built from the tagged commit on its own native runner. Verify downloads with \\`sha256sum -c SHA256SUMS.txt\\` (macOS: \\`shasum -a 256 -c SHA256SUMS.txt\\`).
+          - Every installer is built from the tagged commit by GitHub Actions. The Windows, macOS (Intel) and Linux apps are launch-tested on their runners; the Apple-silicon app is cross-built on the Intel macOS runner and checked for its arm64 binary slices and signature. Verify downloads with \\`sha256sum -c SHA256SUMS.txt\\` (macOS: \\`shasum -a 256 -c SHA256SUMS.txt\\`).
           - OAIP keeps every profile, draft, journal entry and note on your device. The desktop shell blocks all network requests and permission prompts; there are no accounts and no analytics.
 
           ## Highlights

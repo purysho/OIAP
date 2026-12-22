@@ -59,6 +59,15 @@ describe('desktop shell, release workflow and one-click install contract', () =>
     for (const asset of FIXED_ASSETS) {
       expect(workflow).toContain(asset);
     }
+
+    // macOS builds stay on the Intel runner: GitHub's arm64 hosted pool (macos-14/15)
+    // regularly fails to allocate, so arm64 is cross-built and checked for its slices.
+    expect(workflow).not.toMatch(/os:\s*macos-1[45]\s*$/m);
+    expect(workflow).toContain('os: macos-15-intel');
+    expect(workflow).toContain('--mac dmg --arm64 --publish never');
+    expect(workflow).toContain('lipo -archs "$APP"');
+    expect(workflow).toContain('Electron Framework.framework/Electron Framework"');
+    expect(workflow).toContain('codesign --verify --deep --strict "$BUNDLE"');
   });
 
   test('README download buttons stay pending until the v1.0.0 release exists', () => {

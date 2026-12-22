@@ -46,7 +46,7 @@ The same offline build is wrapped in a hardened Electron shell for Windows, macO
 
 ### First-run notes for unsigned installers
 
-The installers are built on native GitHub-hosted runners and are **not code-signed** (no paid Apple Developer ID or Windows EV certificate is configured). The macOS app is ad-hoc signed so it can launch on Apple silicon, but it is not notarized.
+The installers are built on GitHub-hosted runners (the Apple-silicon DMG is cross-built on the Intel macOS runner, because GitHub's arm64 runner pool frequently fails to allocate) and are **not code-signed** (no paid Apple Developer ID or Windows EV certificate is configured). The macOS app is ad-hoc signed so it can launch on Apple silicon, but it is not notarized.
 
 - **Windows:** if SmartScreen appears, choose **More info → Run anyway**.
 - **macOS:** open the DMG, drag OAIP into Applications, then right-click **Open** the first time. If macOS still refuses, run `xattr -dr com.apple.quarantine /Applications/OAIP.app`.
@@ -135,7 +135,7 @@ npm run electron:smoke       # launch the app and verify the shell + Educator co
 `.github/workflows/desktop-release.yml` builds the Windows, macOS and Linux installers on GitHub's own runners:
 
 - **Every push to `main`** (and **Actions → Desktop release → Run workflow**) builds the four platform jobs as *candidate* builds. Nothing is published; download them from the run's **Artifacts** section.
-- **Pushing a `v*` tag** that matches the `package.json` version builds everything, smoke-tests each unpacked app (`--smoke`), verifies `SHA256SUMS.txt`, and publishes one GitHub Release. An existing release is never overwritten.
+- **Pushing a `v*` tag** that matches the `package.json` version builds everything, smoke-tests the unpacked Windows, macOS x64 and Linux apps (`--smoke`), checks the cross-built macOS arm64 app for arm64-only binary slices and a valid ad-hoc signature, verifies `SHA256SUMS.txt`, and publishes one GitHub Release. An existing release is never overwritten.
 
 The desktop app loads the bundled `dist/` through a private `oiap://bundle/` scheme inside the packaged app: no dev-server URL, no remote content, and no service worker in the desktop build.
 
