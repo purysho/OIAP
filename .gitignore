@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Test & Playwright outputs
+test-results/
+playwright-report/
+blob-report/
+
+# Archives & logs
+*.zip
+*.log
+
+# Workspace / platform files (never commit)
+wrangler.jsonc
+freecode.jsonc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
