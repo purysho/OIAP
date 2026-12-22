@@ -1,0 +1,83 @@
+appId: com.purysho.oiap
+productName: OAIP
+copyright: Copyright © 2026 Purysho
+directories:
+  output: release
+  buildResources: desktop-assets
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+npmRebuild: false
+publish: null
+artifactName: OAIP-${os}-${arch}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: desktop-assets/icon.png
+  artifactName: OAIP-Windows-${arch}-Setup.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: OAIP
+  uninstallDisplayName: OAIP
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  category: public.app-category.education
+  icon: desktop-assets/icon.png
+  artifactName: OAIP-macOS-${arch}.${ext}
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  # "-" means ad-hoc signing: no certificate is needed, but Apple silicon
+  # refuses to launch arm64 apps without a signature. The DMG is still not
+  # notarized, so macOS shows the usual first-run "Open" prompt.
+  identity: "-"
+  minimumSystemVersion: "11.0"
+
+dmg:
+  title: OAIP ${version}
+  artifactName: OAIP-macOS-${arch}.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  icon: desktop-assets/icon.png
+  executableName: oiap
+  category: Education
+  synopsis: Oxbridge admissions planning workspace
+  description: OAIP is a local-first Oxbridge admissions planning workspace for students, educators and coaches. It works offline and keeps every profile, draft and note on the device.
+  maintainer: Oliver Mclennan (Purysho) <purysho@users.noreply.github.com>
+  vendor: Purysho
+  # No artifactName here: electron-builder rewrites ${arch} to the packaging
+  # architecture for Linux (x86_64 for AppImage, amd64 for .deb). The fixed
+  # OAIP asset names are therefore set per target below.
+  desktop:
+    entry:
+      Name: OAIP
+      Comment: Oxbridge admissions planning workspace
+      Categories: Education;Utility;
+
+appImage:
+  artifactName: OAIP-Linux-x64.${ext}
+
+deb:
+  artifactName: OAIP-Linux-x64.${ext}

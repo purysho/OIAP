@@ -3,30 +3,39 @@
 This document summarises what is complete, what is deliberately unverified or out of scope, and how to run and ship `purysho/OIAP`.
 
 ## Current state (v1.0.0)
-- **Deliverable:** Web-only static React + Vite + TypeScript Progressive Web App (PWA).
-- **Dual hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v4`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OIAP/`.
-- **Persistence:** Client-side `localStorage` (`oaip_workspace_v1`) with validated JSON backup/restore (`src/utils/backupValidation.ts`). Zero backend, zero database, zero secrets.
+- **Deliverables:** Installable web PWA **plus** Electron desktop apps for Windows, macOS and Linux built from the same `dist/` bundle.
+- **Dual web hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v4`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OIAP/`.
+- **One-click installation:**
+  - **Web/PWA:** top-bar **Install app** button appears when the browser fires `beforeinstallprompt` (Chrome/Edge) and triggers the native install prompt; hidden in the desktop app.
+  - **Desktop:** five fixed installer asset names (`OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`) plus `SHA256SUMS.txt`. README badges are intentionally labelled **pending** until the `v1.0.0` tag publishes the release (**release first, buttons second**).
+- **Persistence:** Client-side `localStorage` (`oaip_workspace_v1`) in the browser or the desktop app's local profile, with validated JSON backup/restore (`src/utils/backupValidation.ts`). Zero backend, zero database, zero secrets.
 - **Automated workflows:**
-  - `.github/workflows/ci.yml` — typecheck (`npm run typecheck`), unit/PDF tests (`bun test tests`), production build (`npm run build`), and Chromium E2E (`npm run test:e2e` via `playwright.config.js` + `scripts/serve-dist.mjs`).
+  - `.github/workflows/ci.yml` — typecheck (`npm run typecheck`), unit/PDF/desktop-contract tests (`npm test` → `bun test tests/*.test.ts`), production build (`npm run build`), and Chromium E2E (`npm run test:e2e` via `playwright.config.js` + `scripts/serve-dist.mjs`).
   - `.github/workflows/pages.yml` — builds `dist/` and deploys to GitHub Pages via `actions/deploy-pages@v4` on pushes to `main`.
+  - `.github/workflows/desktop-release.yml` — every push to `main` builds candidate installers as workflow artifacts (nothing published); pushing a `v*` tag matching `package.json` builds all platforms, smoke-tests each unpacked app, generates/verifies `SHA256SUMS.txt`, refuses overwrite, and publishes one GitHub Release.
 
 ## Known limitations & honest verification flags
-1. **18 blueprint expert leads (`Pending live verification`):** External web search was unavailable during packaging, so unverified leads and projected future-cycle test dates remain explicitly labelled rather than fabricated.
-2. **Global qualifications (40 systems across 8 regions):** Only baseline UK, IB, and Gaokao entries carry the `2026–27 baseline` verification flag. Newly added international qualifications are labelled `Verify current cycle page` with direct official Oxford and Cambridge links.
-3. **Playwright E2E in CI vs. sandbox:** `tests/e2e.spec.js` is committed and wired into `.github/workflows/ci.yml` (`e2e` job with `npx playwright install --with-deps chromium`). In restricted sandbox environments without Chromium system libraries, GitHub Actions CI is the authoritative E2E runner.
-4. **Offline preview font request:** In offline headless environments, the external Google Fonts stylesheet request logs a blocked network error (`net::ERR_FAILED`). Exported worksheet PDFs use bundled local TTF subsets under `public/fonts/` and are unaffected.
-5. **Web-only scope:** No Electron/desktop builds, no human coaching, no admissions prediction, no cloud accounts, and no AI ghostwriting are included.
+1. **Desktop release not yet published:** The `v1.0.0` tag has not been pushed, so README download badges stay **pending** and their fixed asset URLs return 404 until the tag run completes. Do not flip the badges early.
+2. **Installers are unsigned:** Windows uses NSIS (SmartScreen may warn), macOS is ad-hoc signed (`identity: "-"`) but not notarized, Linux ships AppImage + `.deb`. First-run instructions are in `README.md`.
+3. **Electron smoke tests run in CI, not this sandbox:** `electron/main.cjs` is syntax-checked locally, and the authoritative `--smoke` runs happen on GitHub's native Windows/macOS/Linux runners inside `desktop-release.yml`.
+4. **18 blueprint expert leads (`Pending live verification`):** External web search was unavailable during packaging, so unverified leads and projected future-cycle test dates remain explicitly labelled rather than fabricated.
+5. **Global qualifications (40 systems across 8 regions):** Only baseline UK, IB, and Gaokao entries carry the `2026–27 baseline` verification flag. Newly added international qualifications are labelled `Verify current cycle page` with direct official Oxford and Cambridge links.
+6. **Playwright E2E in CI vs. sandbox:** `tests/e2e.spec.js` is committed and wired into `.github/workflows/ci.yml` (`e2e` job with `npx playwright install --with-deps chromium`). In restricted sandbox environments without Chromium system libraries, GitHub Actions CI is the authoritative E2E runner.
+7. **Offline preview font request:** In offline or desktop contexts, the external Google Fonts stylesheet request is blocked / fails and the UI falls back to its local/system font stack. Exported worksheet PDFs use bundled local TTF subsets under `public/fonts/` and are unaffected.
+8. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
 
 ## Verification commands
 ```bash
 npm run typecheck
 npm test
 npm run build
+npm run build:desktop
 npm run test:e2e          # requires: npx playwright install --with-deps chromium
 npm run capture:screenshots
 ```
 
 ## Owner setup checklist after pushing to `main`
 1. **Settings → Pages → Build and deployment → Source:** select **GitHub Actions**.
-2. Wait for **CI** and **Deploy GitHub Pages** workflows to pass.
-3. **About (gear icon):** set Website to `https://purysho.github.io/OIAP/`, add topics (`oxbridge`, `ucas`, `admissions`, `education`, `local-first`, `pwa`, `react`, `typescript`), and upload `public/social-preview.png` under **Settings → General → Social preview**.
+2. Wait for **CI**, **Deploy GitHub Pages**, and the candidate **Desktop release** run to pass; download candidate installers from the run's Artifacts and test them on real hardware.
+3. **Tag the release:** push `v1.0.0` (matches `package.json`), wait for **Desktop release** to publish the GitHub Release and `SHA256SUMS.txt`, verify checksums, then switch the five README badges from `pending` to live labels.
+4. **About (gear icon):** set Website to `https://purysho.github.io/OIAP/`, add topics (`oxbridge`, `ucas`, `admissions`, `education`, `local-first`, `pwa`, `electron`, `react`, `typescript`), and upload `public/social-preview.png` under **Settings → General → Social preview**.

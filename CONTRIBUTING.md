@@ -13,8 +13,11 @@ npm install
 npm run typecheck
 npm test
 npm run build
+npm run build:desktop        # relative-base bundle for the Electron shell
 npx playwright install --with-deps chromium
 npm run test:e2e
 ```
+
+The desktop contract is enforced by `tests/desktop.test.ts`: it keeps `electron-builder.yml`, `.github/workflows/desktop-release.yml`, the README download links/badges and `electron/main.cjs`'s security posture in agreement. If you rename an installer artifact, update all of them together — and keep README badges labelled `pending` until the tag release actually exists (**release first, buttons second**).
 
 If you add new Simplified Chinese characters to `src/data/worksheets.ts`, re-run `scripts/fetch-pdf-fonts.sh` so the bundled PDF font subset stays complete. The font-coverage test in `tests/worksheetPdf.test.ts` will fail and tell you which glyph is missing.

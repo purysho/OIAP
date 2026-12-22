@@ -2,14 +2,57 @@
 
 **A local-first Oxbridge admissions planning workspace for students, educators, and coaches.**
 
-[![Open the live app](https://img.shields.io/badge/Live%20App-GitHub%20Pages-143B6D?style=flat-square&logo=github)](https://purysho.github.io/OIAP/)
+▶ [Open the live app](https://purysho.github.io/OIAP/) · Source: https://github.com/purysho/OIAP · Version 1.0.0 · MIT licence · English (UK) and Simplified Chinese
+
+[![Download for Windows — pending](https://img.shields.io/badge/Download%20for%20Windows-pending-0067c0?style=for-the-badge)][win]
+[![Download for macOS — pending](https://img.shields.io/badge/Download%20for%20macOS-pending-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-arm]
+[![macOS Intel — pending](https://img.shields.io/badge/macOS%20Intel-pending-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-x64]
+[![Download for Linux AppImage — pending](https://img.shields.io/badge/Download%20for%20Linux%20(AppImage)-pending-fcc624?style=for-the-badge&logo=linux&logoColor=black)][appimage]
+[![Download for Debian / Ubuntu — pending](https://img.shields.io/badge/Download%20for%20Debian%20%2F%20Ubuntu-pending-a80030?style=for-the-badge&logo=debian&logoColor=white)][deb]
+
+[win]: https://github.com/purysho/OIAP/releases/latest/download/OAIP-Windows-x64-Setup.exe
+[mac-arm]: https://github.com/purysho/OIAP/releases/latest/download/OAIP-macOS-arm64.dmg
+[mac-x64]: https://github.com/purysho/OIAP/releases/latest/download/OAIP-macOS-x64.dmg
+[appimage]: https://github.com/purysho/OIAP/releases/latest/download/OAIP-Linux-x64.AppImage
+[deb]: https://github.com/purysho/OIAP/releases/latest/download/OAIP-Linux-x64.deb
+
+> **Release status: pending.** The download buttons above point at the fixed asset names of the `v1.0.0` GitHub Release and return 404 until the `v1.0.0` tag publishes that Release — this is by design (**release first, buttons second**). Candidate installers from every push to `main` are attached to the **Desktop release** run under Actions → Artifacts. Files: `OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`; checksums in [`SHA256SUMS.txt`][sums] next to each installer. Full contract: [docs/release.md](docs/release.md).
+
+[sums]: https://github.com/purysho/OIAP/releases/latest/download/SHA256SUMS.txt
+
+When a release is verified, change each badge's text from `pending` to the platform download label (colours already match: Windows `#0067c0`, macOS `#2f2f2f`, AppImage `#fcc624`, Debian `#a80030`). **Release first, buttons second**: never mark a button live before the tag Release exists.
+
+[![Live App](https://img.shields.io/badge/Live%20App-GitHub%20Pages-143B6D?style=flat-square&logo=github)](https://purysho.github.io/OIAP/)
 [![CI](https://github.com/purysho/OIAP/actions/workflows/ci.yml/badge.svg)](https://github.com/purysho/OIAP/actions/workflows/ci.yml)
+[![Desktop Release](https://github.com/purysho/OIAP/actions/workflows/desktop-release.yml/badge.svg)](https://github.com/purysho/OIAP/actions/workflows/desktop-release.yml)
 [![Pages Deploy](https://github.com/purysho/OIAP/actions/workflows/pages.yml/badge.svg)](https://github.com/purysho/OIAP/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1C7C7A?style=flat-square)](LICENSE)
 
 ![OAIP — Oxbridge Admissions Intelligence Programme](public/social-preview.png)
 
 > **Live app:** [https://purysho.github.io/OIAP/](https://purysho.github.io/OIAP/) — runs entirely in the browser with no backend, no accounts, and no cloud uploads.
+
+---
+
+## Install OAIP
+
+### One-click web install (PWA)
+
+Open [https://purysho.github.io/OIAP/](https://purysho.github.io/OIAP/). In Chrome or Edge, when the browser offers installation, an **Install app** button appears in the top bar — one click installs OAIP as a desktop or phone app. Otherwise use the install icon in the address bar. The service worker keeps the shell available offline, and every profile, draft and note stays in that browser's local storage on the device. Use **Saved locally → Export backup** to move data between devices.
+
+### Desktop apps (Windows, macOS, Linux)
+
+The same offline build is wrapped in a hardened Electron shell for Windows, macOS and Linux. The desktop shell blocks all network requests and permission prompts, opens official Oxford/Cambridge links in your own browser, and keeps data in the app's local profile. Coverage of the desktop buttons follows **release first, buttons second** (see the pending callout above).
+
+### First-run notes for unsigned installers
+
+The installers are built on native GitHub-hosted runners and are **not code-signed** (no paid Apple Developer ID or Windows EV certificate is configured). The macOS app is ad-hoc signed so it can launch on Apple silicon, but it is not notarized.
+
+- **Windows:** if SmartScreen appears, choose **More info → Run anyway**.
+- **macOS:** open the DMG, drag OAIP into Applications, then right-click **Open** the first time. If macOS still refuses, run `xattr -dr com.apple.quarantine /Applications/OAIP.app`.
+- **Linux AppImage:** `chmod +x OAIP-Linux-x64.AppImage && ./OAIP-Linux-x64.AppImage`.
+- **Linux .deb:** `sudo apt install ./OAIP-Linux-x64.deb` (or `sudo dpkg -i` then `sudo apt -f install`).
+- Verify any download against `SHA256SUMS.txt`: `sha256sum -c SHA256SUMS.txt` on Linux/Windows (Git Bash), `shasum -a 256 -c SHA256SUMS.txt` on macOS.
 
 ---
 
@@ -49,8 +92,7 @@ OAIP is deliberately scoped to honest, student-authored preparation:
 - **No AI ghostwriting** of personal statements or essays.
 - **No admissions prediction** or fabricated offer probabilities.
 - **No unverified grade conversions** or invented citations (`Verify current cycle page` / `Pending live verification` flags mark anything that needs live checking).
-- **No cloud accounts or telemetry** by default.
-- **Web-only PWA** — no desktop/Electron installers are built for this repository.
+- **No cloud accounts, telemetry or hidden network calls** — the desktop shell blocks all network requests and permission prompts by default.
 
 ---
 
@@ -75,6 +117,26 @@ Run the Playwright browser smoke tests against the production build:
 npx playwright install --with-deps chromium
 npm run test:e2e
 ```
+
+Desktop build commands (same as the release workflow):
+
+```bash
+npm run build:desktop        # relative-base production build for the desktop shell
+npm run package:dir          # unpacked app for the current OS
+npm run dist:win             # OAIP-Windows-x64-Setup.exe (on Windows)
+npm run dist:mac             # OAIP-macOS-arm64.dmg / OAIP-macOS-x64.dmg (on macOS)
+npm run dist:linux           # OAIP-Linux-x64.AppImage + .deb (on Linux)
+npm run electron:smoke       # launch the app and verify the shell + Educator console
+```
+
+### Desktop builds on GitHub Actions
+
+`.github/workflows/desktop-release.yml` builds the Windows, macOS and Linux installers on GitHub's own runners:
+
+- **Every push to `main`** (and **Actions → Desktop release → Run workflow**) builds the four platform jobs as *candidate* builds. Nothing is published; download them from the run's **Artifacts** section.
+- **Pushing a `v*` tag** that matches the `package.json` version builds everything, smoke-tests each unpacked app (`--smoke`), verifies `SHA256SUMS.txt`, and publishes one GitHub Release. An existing release is never overwritten.
+
+The desktop app loads the bundled `dist/` through a private `oiap://bundle/` scheme inside the packaged app: no dev-server URL, no remote content, and no service worker in the desktop build.
 
 ---
 

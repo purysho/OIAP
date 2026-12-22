@@ -9,7 +9,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+// The service worker is registered only in the web build. The desktop shell
+// loads the bundled dist/ through oiap://bundle/ and never registers one.
+if (typeof window !== 'undefined' && !__DESKTOP__ && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     try {
       navigator.serviceWorker.register('./sw.js').catch(() => {

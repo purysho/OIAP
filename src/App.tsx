@@ -37,6 +37,11 @@ import { HelpModal } from './components/HelpModal';
 
 const STORAGE_KEY = 'oaip_workspace_v1';
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice?: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+};
+
 function createDefaultState(): OAIPState {
   return {
     version: '1.0',
@@ -72,6 +77,8 @@ export default function App() {
   const [backupError, setBackupError] = useState<string | null>(null);
   const [pendingBackup, setPendingBackup] = useState<{ state: OAIPState; summary: string; fileName: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const isDesktop = typeof __DESKTOP__ !== 'undefined' && __DESKTOP__;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const backupCardRef = useRef<HTMLDivElement | null>(null);
   const backupOpenerRef = useRef<HTMLElement | null>(null);
@@ -122,6 +129,29 @@ export default function App() {
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 3200);
+  };
+
+  // One-click PWA install: the browser fires beforeinstallprompt when the app
+  // is installable (Chrome/Edge). The desktop build never registers a service
+  // worker and is already installed, so the button stays hidden there.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isDesktop) return;
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, [isDesktop]);
+
+  const installApp = () => {
+    if (!installPrompt) return;
+    void installPrompt.prompt().then(() => setInstallPrompt(null)).catch(() => setInstallPrompt(null));
   };
 
   const activeProfile =
@@ -393,6 +423,17 @@ export default function App() {
             <Languages size={15} style={{ color: 'var(--navy)' }} />
             <span>{isZh ? 'EN' : '中文'}</span>
           </button>
+          {installPrompt && (
+            <button
+              className="local-btn"
+              onClick={installApp}
+              aria-label={isZh ? '安装 OAIP 应用' : 'Install OAIP app'}
+              title={isZh ? '一键安装 OAIP 到本设备' : 'One-click install OAIP to this device'}
+            >
+              <Download size={15} style={{ color: 'var(--teal)' }} />
+              <span>{isZh ? '安装应用' : 'Install app'}</span>
+            </button>
+          )}
           <button
             className="local-btn"
             onClick={() => setHelpOpen(true)}

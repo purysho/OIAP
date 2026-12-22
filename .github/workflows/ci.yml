@@ -52,6 +52,8 @@ jobs:
 
       - name: Install dependencies
         run: npm ci || npm install
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
       - name: Install Chromium with OS dependencies
         run: npx playwright install --with-deps chromium

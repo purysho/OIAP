@@ -1,11 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  base: './',
-  plugins: [react()],
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true
-  }
+// Both the web build (served from `/OIAP/` on GitHub Pages or `/` locally) and
+// the desktop build (loaded through the private `oiap://bundle/` scheme) use a
+// relative base, so the same assets resolve in either host.
+export default defineConfig(({ mode }) => {
+  const desktop = mode === 'desktop';
+  return {
+    base: './',
+    plugins: [react()],
+    define: {
+      __DESKTOP__: JSON.stringify(desktop)
+    },
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true
+    }
+  };
 });
