@@ -33,9 +33,9 @@ function sendFile(res, filePath) {
 const server = http.createServer((req, res) => {
   const rawUrl = (req.url || '/').split('?')[0];
   let safeRel = path.normalize(decodeURIComponent(rawUrl)).replace(/^(\.\.(\/|\\|$))+/, '');
-  // Support serving either at / or under /OIAP/ (matching GitHub Pages subpath)
-  if (safeRel.startsWith('/OIAP/')) safeRel = safeRel.slice('/OIAP'.length);
-  if (safeRel === '/OIAP') safeRel = '/';
+  // Support serving either at / or under /OAIP/ (matching GitHub Pages subpath)
+  if (safeRel.startsWith('/OAIP/')) safeRel = safeRel.slice('/OAIP'.length);
+  if (safeRel === '/OAIP') safeRel = '/';
 
   let filePath = path.join(distDir, safeRel === '/' ? 'index.html' : safeRel);
   if (!filePath.startsWith(distDir)) {

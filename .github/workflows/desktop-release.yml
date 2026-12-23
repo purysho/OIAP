@@ -76,12 +76,12 @@ jobs:
         include:
           - label: Windows x64 (NSIS installer)
             os: windows-latest
-            artifact: oiap-windows-x64
+            artifact: oaip-windows-x64
             build: npm run build:desktop && npx electron-builder --win nsis --x64 --publish never
             smoke: ./release/win-unpacked/OAIP.exe --smoke
           - label: macOS arm64 (DMG, cross-built on Intel)
             os: macos-15-intel
-            artifact: oiap-macos-arm64
+            artifact: oaip-macos-arm64
             build: npm run build:desktop && npx electron-builder --mac dmg --arm64 --publish never
             # An arm64 binary cannot run on the Intel runner, and GitHub's arm64
             # runner pool is unreliable, so verify the produced bundle instead of
@@ -103,7 +103,7 @@ jobs:
                 || echo "::warning::codesign --verify reported an issue; re-check the arm64 DMG signature before publishing"
           - label: macOS x64 (DMG)
             os: macos-15-intel
-            artifact: oiap-macos-x64
+            artifact: oaip-macos-x64
             build: npm run build:desktop && npx electron-builder --mac dmg --x64 --publish never
             smoke: |
               APP="$(find release -maxdepth 6 -type f -path '*OAIP.app/Contents/MacOS/OAIP' | head -n 1)"
@@ -114,9 +114,9 @@ jobs:
               "$APP" --smoke
           - label: Linux x64 (AppImage + deb)
             os: ubuntu-latest
-            artifact: oiap-linux-x64
+            artifact: oaip-linux-x64
             build: npm run build:desktop && npx electron-builder --linux AppImage deb --x64 --publish never
-            smoke: xvfb-run -a -s "-screen 0 1440x900x24" ./release/linux-unpacked/oiap --no-sandbox --smoke
+            smoke: xvfb-run -a -s "-screen 0 1440x900x24" ./release/linux-unpacked/oaip --no-sandbox --smoke
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -154,7 +154,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ runner.os }}" = "Windows" ]; then EXPECT="release/OAIP-Windows-x64-Setup.exe";
-          elif [ "${{ runner.os }}" = "macOS" ] && [ "${{ matrix.artifact }}" = "oiap-macos-arm64" ]; then EXPECT="release/OAIP-macOS-arm64.dmg";
+          elif [ "${{ runner.os }}" = "macOS" ] && [ "${{ matrix.artifact }}" = "oaip-macos-arm64" ]; then EXPECT="release/OAIP-macOS-arm64.dmg";
           elif [ "${{ runner.os }}" = "macOS" ]; then EXPECT="release/OAIP-macOS-x64.dmg";
           else EXPECT="release/OAIP-Linux-x64.AppImage"; fi
           test -s "$EXPECT" || { echo "Missing expected installer: $EXPECT"; ls -la release; exit 1; }
@@ -181,7 +181,7 @@ jobs:
       - name: Download all installer artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: oiap-*
+          pattern: oaip-*
           path: artifacts
           merge-multiple: true
       - name: Assert the fixed asset contract, generate and verify checksums
@@ -209,7 +209,7 @@ jobs:
       - name: Upload verified release files
         uses: actions/upload-artifact@v4
         with:
-          name: oiap-release-files
+          name: oaip-release-files
           path: artifacts
           if-no-files-found: error
           retention-days: 7
@@ -227,7 +227,7 @@ jobs:
       - name: Download verified release files
         uses: actions/download-artifact@v4
         with:
-          name: oiap-release-files
+          name: oaip-release-files
           path: release-files
       - name: Re-verify checksums and refuse overwrite
         shell: bash
@@ -268,7 +268,7 @@ jobs:
           | Linux Debian/Ubuntu (x64) | [OAIP-Linux-x64.deb](${BASE}/OAIP-Linux-x64.deb) |
           | Checksums | [SHA256SUMS.txt](${BASE}/SHA256SUMS.txt) |
 
-          Web version: https://${GITHUB_REPOSITORY_OWNER}.github.io/OIAP/ (works offline once loaded and can be installed as an app from the browser).
+          Web version: https://${GITHUB_REPOSITORY_OWNER}.github.io/OAIP/ (works offline once loaded and can be installed as an app from the browser).
 
           ## First-run notes
 

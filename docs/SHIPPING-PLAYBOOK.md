@@ -1,6 +1,6 @@
-# Shipping Playbook — OAIP (`purysho/OIAP`)
+# Shipping Playbook — OAIP (`purysho/OAIP`)
 
-Standard release checklist followed by `purysho/OIAP` (installable web PWA + Electron desktop apps), aligned with `Tempo` and the EduBoard/Scatter repository structure.
+Standard release checklist followed by `purysho/OAIP` (installable web PWA + Electron desktop apps), aligned with `Tempo` and the EduBoard/Scatter repository structure.
 
 ## Principle: release first, buttons second
 A download button is a promise. README links point at fixed asset names on the latest release, but their badges stay labelled **pending** until the tag release exists, its checksums verify, and an installer has been run. Never flip a badge early, never link to a file that does not exist, and never claim Pages, release or installer verification that has not been observed.
@@ -16,10 +16,10 @@ A download button is a promise. README links point at fixed asset names on the l
 - First-run notes for unsigned installers are stated plainly in `README.md`.
 
 ## 3. Dual-path static hosting & desktop shell
-- `vite.config.ts` sets `base: './'` for both web (`/OIAP/` or `/`) and desktop (`--mode desktop` defines `__DESKTOP__`).
+- `vite.config.ts` sets `base: './'` for both web (`/OAIP/` or `/`) and desktop (`--mode desktop` defines `__DESKTOP__`).
 - `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` use relative `./` URLs.
 - Desktop builds never register the service worker (`!__DESKTOP__`).
-- `electron/main.cjs` serves `dist/` over a private `oiap://bundle/` scheme with `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; denies permissions; blocks network outside `oiap://`, `devtools://`, `data:` and `blob:`; opens `https://` links in the user's browser.
+- `electron/main.cjs` serves `dist/` over a private `oaip://bundle/` scheme with `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; denies permissions; blocks network outside `oaip://`, `devtools://`, `data:` and `blob:`; opens `https://` links in the user's browser.
 - Service worker cache name is bumped on cached asset changes (currently `oaip-offline-v4`).
 
 ## 4. Automated verification gates
@@ -36,7 +36,7 @@ A download button is a promise. README links point at fixed asset names on the l
 
 ## 6. Candidate desktop builds
 - Every push to `main` (or **Actions → Desktop release → Run workflow**) builds installers as artifacts only. Nothing is published.
-- Download `oiap-windows-x64`, `oiap-macos-arm64`, `oiap-macos-x64`, `oiap-linux-x64`, `oiap-release-files`; test on real hardware where possible and record exactly what was tested.
+- Download `oaip-windows-x64`, `oaip-macos-arm64`, `oaip-macos-x64`, `oaip-linux-x64`, `oaip-release-files`; test on real hardware where possible and record exactly what was tested.
 
 ## 7. Tag release
 - Ensure `package.json` version matches the intended tag.
@@ -47,7 +47,7 @@ A download button is a promise. README links point at fixed asset names on the l
 - Verify the release assets and `SHA256SUMS.txt`.
 - Only then replace each README badge's `pending` text with the live platform download label (colours unchanged), remove the pending callout, and link the release notes.
 
-## 9. Source archive verification (`OIAP-source.zip`)
+## 9. Source archive verification (`OAIP-source.zip`)
 Before delivery, package via allowlist only and verify with Python `zipfile`:
 - Integrity check (`testzip() is None`)
 - Forbidden entries absent (`node_modules/`, `dist/`, `release/`, `test-results/`, `playwright-report/`, `wrangler.jsonc`, `freecode.jsonc`, `*.zip`, `*.log`)
@@ -60,4 +60,4 @@ Before delivery, package via allowlist only and verify with Python `zipfile`:
 
 | Project | Repo | Version | Type | Live URL | Workflows | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| OAIP | `purysho/OIAP` | `1.0.0` | Installable PWA + Electron desktop apps (Win/macOS/Linux) | `https://purysho.github.io/OIAP/` | `ci.yml`, `pages.yml`, `desktop-release.yml` | Packaged & archive-verified (2026-12-22); desktop badges pending first tag release |
+| OAIP | `purysho/OAIP` | `1.0.0` | Installable PWA + Electron desktop apps (Win/macOS/Linux) | `https://purysho.github.io/OAIP/` | `ci.yml`, `pages.yml`, `desktop-release.yml` | Packaged & archive-verified (2026-12-23); desktop badges pending first tag release |

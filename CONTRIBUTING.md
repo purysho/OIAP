@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve OAIP (`purysho/OIAP`).
+Thank you for helping improve OAIP (`purysho/OAIP`).
 
 ## Ground rules
 - **Evidence integrity first:** never invent citations, expert quotes, grade conversions, or offer probabilities. Mark unverified claims honestly as `Verify current cycle page` or `Pending live verification`.

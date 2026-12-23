@@ -2,7 +2,7 @@
 // Security posture: no Node in the renderer, context isolation on, sandbox on,
 // no navigation away from the bundled app, no permission grants, no network.
 // The renderer is the same static production build as the web app (dist/),
-// served from a private oiap://bundle/ scheme so localStorage, relative assets
+// served from a private oaip://bundle/ scheme so localStorage, relative assets
 // (including the PDF font subsets) and scrolling all behave like the web app.
 
 const { app, BrowserWindow, Menu, protocol, session, shell } = require('electron');
@@ -12,12 +12,12 @@ const fs = require('node:fs');
 const APP_NAME = 'OAIP';
 const SMOKE = process.argv.includes('--smoke');
 const RENDERER_DIR = path.resolve(__dirname, '..', 'dist');
-const APP_SCHEME = 'oiap';
+const APP_SCHEME = 'oaip';
 const APP_HOST = 'bundle';
 const APP_URL = `${APP_SCHEME}://${APP_HOST}/index.html`;
 
 // Must run before the app is ready. A standard, secure scheme gives the app a
-// real origin ("oiap://bundle") so localStorage works, unlike file:// where
+// real origin ("oaip://bundle") so localStorage works, unlike file:// where
 // every window has an opaque origin.
 protocol.registerSchemesAsPrivileged([
   {
@@ -27,7 +27,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 app.setName(APP_NAME);
-app.setAppUserModelId('com.purysho.oiap');
+app.setAppUserModelId('com.purysho.oaip');
 
 // One window only; a second launch focuses the existing window.
 const gotLock = app.requestSingleInstanceLock();
@@ -152,7 +152,7 @@ function sessionPolicy() {
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setDevicePermissionHandler(() => false);
   // Block any network request the app itself does not need. OAIP is fully local:
-  // only the bundled oiap:// pages, devtools and in-memory URLs may load.
+  // only the bundled oaip:// pages, devtools and in-memory URLs may load.
   // (The remote Google Fonts stylesheet in index.html is blocked here; the app
   // falls back to its local/system font stack and PDFs use bundled TTF subsets.)
   session.defaultSession.webRequest.onBeforeRequest((details, callback) => {

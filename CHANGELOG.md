@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to OAIP (`purysho/OIAP`) are documented in this file.
+All notable changes to OAIP (`purysho/OAIP`) are documented in this file.
+
+### Changed
+- **Repository renamed to `purysho/OAIP` (live app at `https://purysho.github.io/OAIP/`):** All repo/Pages URLs, README badges, release links, docs and workflow notes updated from the old transposed `OIAP` slug. Internal identifiers aligned to OAIP too: `package.json`/`package-lock.json` name `oaip`, Electron `appId: com.purysho.oaip`, `executableName: oaip`, private desktop scheme `oaip://bundle/`, workflow artifact names `oaip-*`, and source archive name `OAIP-source.zip` (the `oaip_workspace_v1` storage key and `oaip-offline-v6` cache name were already OAIP).
+- **Batch A live verification (2026-12-23):** 2027-entry dates confirmed against saved official UCAS, Oxford admissions-timeline, and Cambridge ESAT pages and applied to `src/data/officialRules.ts` and `src/utils/deadlineEngine.ts` (`LAST_VERIFIED_DATE = '2026-12-23'`). Still flagged unverified: LNAT, UCAT, TMUA/TARA exact cutoff time, Cambridge January decision day, STEP, and 31 July English deadline.
 
 ## [1.0.0] — 2026-12-22
 
@@ -16,9 +20,9 @@ All notable changes to OAIP (`purysho/OIAP`) are documented in this file.
 - **Selectable-text worksheet PDF export (`ws-01`–`ws-12`):** Embedded DM Sans, Source Serif 4, and Noto Sans SC font subsets (`pdf-lib`), offline precached via service worker (`oaip-offline-v4`), plus responsive HTML preview modal.
 - **Bilingual navigation toggle (`EN / 中文`)**, **Help & Quick-Start modal**, skip link, modal focus traps, and `aria-live` status notices.
 - **One-click installation:** in-app **Install app** button wired to `beforeinstallprompt`/`appinstalled` (web builds only), plus desktop installers for Windows (`OAIP-Windows-x64-Setup.exe`), macOS (`OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`) and Linux (`OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`) with `SHA256SUMS.txt`. README download badges stay labelled `pending` until the `v1.0.0` tag release exists (release first, buttons second).
-- **Hardened Electron shell:** `electron/main.cjs` serves the bundled `dist/` over a private `oiap://bundle/` scheme with context isolation, sandbox, denied permissions, blocked network requests, external links opened in the user's browser, and a `--smoke` self-check; `electron-builder.yml`, `desktop-assets/icon.png` and `vite build --mode desktop` (`__DESKTOP__`) support it.
+- **Hardened Electron shell:** `electron/main.cjs` serves the bundled `dist/` over a private `oaip://bundle/` scheme with context isolation, sandbox, denied permissions, blocked network requests, external links opened in the user's browser, and a `--smoke` self-check; `electron-builder.yml`, `desktop-assets/icon.png` and `vite build --mode desktop` (`__DESKTOP__`) support it.
 - **Desktop release workflow:** `.github/workflows/desktop-release.yml` builds candidate installers on every push to `main` (artifacts only) and publishes one checksummed GitHub Release on matching `v*` tags, never overwriting an existing release.
-- **Repo & CI readiness:** Relative base paths (`./`) for GitHub Pages subpath hosting at `/OIAP/` and the desktop bundle, Playwright E2E smoke suite (`tests/e2e.spec.js`), desktop artifact-contract tests (`tests/desktop.test.ts`), `scripts/serve-dist.mjs`, `scripts/capture-screenshots.mjs`, `ci.yml`, `pages.yml`, and `desktop-release.yml`.
+- **Repo & CI readiness:** Relative base paths (`./`) for GitHub Pages subpath hosting at `/OAIP/` and the desktop bundle, Playwright E2E smoke suite (`tests/e2e.spec.js`), desktop artifact-contract tests (`tests/desktop.test.ts`), `scripts/serve-dist.mjs`, `scripts/capture-screenshots.mjs`, `ci.yml`, `pages.yml`, and `desktop-release.yml`.
 
 ### Added (Roadmap Phases 1–4 — offline, zero AI subscription, no ghostwriting)
 - **Phase 1 — Coach’s kit v1:** `SundaySessionCard` (deterministic 3-task weekly plan + 4-week Reality Check & avoidance radar), `StatementCritiquePanel` (read-only cliché, describe-don’t-reflect and unbacked-claim critique with specificity index), and `MasteryQueuePanel` (3/10-day spaced-review queue that clears only after an unassisted correct re-attempt and one-sentence reflection).

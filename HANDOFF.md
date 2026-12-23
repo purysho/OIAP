@@ -1,10 +1,10 @@
-# Handoff & Known Limitations — OAIP (`purysho/OIAP`) v1.0.0
+# Handoff & Known Limitations — OAIP (`purysho/OAIP`) v1.0.0
 
-This document summarises what is complete, what is deliberately unverified or out of scope, and how to run and ship `purysho/OIAP`.
+This document summarises what is complete, what is deliberately unverified or out of scope, and how to run and ship `purysho/OAIP`.
 
 ## Current state (v1.0.0)
 - **Deliverables:** Installable web PWA **plus** Electron desktop apps for Windows, macOS and Linux built from the same `dist/` bundle.
-- **Dual web hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v6`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OIAP/`.
+- **Dual web hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v6`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OAIP/`.
 - **Zero external font requests:** UI fonts (`DM Sans` 400/500/700 and `Source Serif 4` 600/700) load locally via `@font-face` in `index.html` from `./fonts/*.ttf` (already precached for offline PDF export). No runtime calls to Google Fonts.
 - **One-click installation:**
   - **Web/PWA:** top-bar **Install app** button appears when the browser fires `beforeinstallprompt` (Chrome/Edge) and triggers the native install prompt; hidden in the desktop app.
@@ -26,7 +26,7 @@ This document summarises what is complete, what is deliberately unverified or ou
 7. **Zero external font dependency (resolved):** External Google Fonts links have been removed from `index.html`. `DM Sans` and `Source Serif 4` are now served locally from `./fonts/*.ttf` via `@font-face` (already precached by `oaip-offline-v6` and embedded in exported worksheet PDFs), with system fallbacks for CJK and out-of-subset characters.
 8. **Exploration mode is a view rule, not a lock:** it relies on the age/school stage typed into the local profile and applies only to Student mode; anyone using the Educator & Coach Console or clearing `age`/stage to something unreadable sees the full workspace (the default is fail-open by design). It is not parental-control software or a safeguarding measure.
 9. **Local storage is not encrypted:** `localStorage` (`oaip_workspace_v1`) stores student profiles in plain JSON inside the browser/desktop profile. Schools should follow their own data-protection policies before entering real identifiable data for minors.
-10. **Naming note:** The product is **OAIP** (*Oxbridge Admissions Intelligence Programme*); the GitHub repository slug is `purysho/OIAP` (kept unchanged for URL stability).
+10. **Naming note:** The product is **OAIP** (*Oxbridge Admissions Intelligence Programme*) and the GitHub repository is `purysho/OAIP` (`https://github.com/purysho/OAIP`, live app at `https://purysho.github.io/OAIP/`). Internal keys such as `oaip_workspace_v1`, `oaip-offline-v6` and the `oaip://` desktop scheme already use the OAIP initials.
 11. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
 
 ## Verification commands
@@ -43,4 +43,4 @@ npm run capture:screenshots
 1. **Settings → Pages → Build and deployment → Source:** select **GitHub Actions**.
 2. Wait for **CI**, **Deploy GitHub Pages**, and the candidate **Desktop release** run to pass; download candidate installers from the run's Artifacts and test them on real hardware.
 3. **Tag the release:** push `v1.0.0` (matches `package.json`), wait for **Desktop release** to publish the GitHub Release and `SHA256SUMS.txt`, verify checksums, then switch the five README badges from `pending` to live labels.
-4. **About (gear icon):** set Website to `https://purysho.github.io/OIAP/`, add topics (`oxbridge`, `ucas`, `admissions`, `education`, `local-first`, `pwa`, `electron`, `react`, `typescript`), and upload `public/social-preview.png` under **Settings → General → Social preview**.
+4. **About (gear icon):** set Website to `https://purysho.github.io/OAIP/`, add topics (`oxbridge`, `ucas`, `admissions`, `education`, `local-first`, `pwa`, `electron`, `react`, `typescript`), and upload `public/social-preview.png` under **Settings → General → Social preview**.

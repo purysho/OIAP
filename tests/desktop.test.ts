@@ -14,12 +14,12 @@ const FIXED_ASSETS = [
 describe('desktop shell, release workflow and one-click install contract', () => {
   test('electron-builder emits the fixed installer asset names with a bundled icon', () => {
     const builder = read('electron-builder.yml');
-    expect(builder).toContain('appId: com.purysho.oiap');
+    expect(builder).toContain('appId: com.purysho.oaip');
     expect(builder).toContain('productName: OAIP');
     expect(builder).toContain('OAIP-Windows-${arch}-Setup.${ext}');
     expect(builder).toContain('OAIP-macOS-${arch}.${ext}');
     expect(builder).toContain('OAIP-Linux-x64.${ext}');
-    expect(builder).toContain('executableName: oiap');
+    expect(builder).toContain('executableName: oaip');
     expect(builder).toContain('dist/**/*');
     expect(builder).toContain('electron/**/*');
     expect(existsSync(new URL('../electron/main.cjs', import.meta.url))).toBe(true);
@@ -38,7 +38,7 @@ describe('desktop shell, release workflow and one-click install contract', () =>
     expect(main).toContain('onBeforeRequest');
     expect(main).toContain('shell.openExternal');
     expect(main).toContain("'.ttf': 'font/ttf'");
-    expect(main).toContain("APP_SCHEME = 'oiap'");
+    expect(main).toContain("APP_SCHEME = 'oaip'");
     expect(main).toContain('SMOKE_OK');
     // Blocks any request that is not the private bundle scheme, devtools or in-memory URLs.
     expect(main).toContain('url.startsWith(`${APP_SCHEME}://`)');
@@ -74,9 +74,9 @@ describe('desktop shell, release workflow and one-click install contract', () =>
     const readme = read('README.md');
     // Reference-style links point at the fixed release assets.
     for (const asset of FIXED_ASSETS) {
-      expect(readme).toContain(`https://github.com/purysho/OIAP/releases/latest/download/${asset}`);
+      expect(readme).toContain(`https://github.com/purysho/OAIP/releases/latest/download/${asset}`);
     }
-    expect(readme).toContain('https://github.com/purysho/OIAP/releases/latest/download/SHA256SUMS.txt');
+    expect(readme).toContain('https://github.com/purysho/OAIP/releases/latest/download/SHA256SUMS.txt');
 
     // All five desktop badges are labelled pending (decoded labels include "pending").
     const desktopBadges = readme

@@ -1,4 +1,4 @@
-appId: com.purysho.oiap
+appId: com.purysho.oaip
 productName: OAIP
 copyright: Copyright © 2026 Purysho
 directories:
@@ -61,7 +61,7 @@ linux:
       arch:
         - x64
   icon: desktop-assets/icon.png
-  executableName: oiap
+  executableName: oaip
   category: Education
   synopsis: Oxbridge admissions planning workspace
   description: OAIP is a local-first Oxbridge admissions planning workspace for students, educators and coaches. It works offline and keeps every profile, draft and note on the device.

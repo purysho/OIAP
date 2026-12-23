@@ -1,6 +1,6 @@
 # Future Skills Layer — Implementation Plan
 
-This plan turns the World Economic Forum *Future of Jobs Report 2027* (December 2026) into a small, honest, local-first learning layer inside OAIP (`purysho/OIAP`).
+This plan turns the World Economic Forum *Future of Jobs Report 2027* (December 2026) into a small, honest, local-first learning layer inside OAIP (`purysho/OAIP`).
 
 **Goal:** help students build the durable habits employers say are scarce — without importing labour-market forecasts as admissions advice, and without adding a backend, AI service, account, or new top-level navigation item.
 
@@ -42,4 +42,4 @@ This plan turns the World Economic Forum *Future of Jobs Report 2027* (December 
 - Bump service worker cache `oaip-offline-v5` → `oaip-offline-v6` in `public/sw.js`.
 - Add `tests/futureSkills.test.ts` and update `tests/roadmap.test.ts` lane count (`8` → `9`).
 - Update `docs/ROADMAP.md` (Phase 6 `Shipped`) and `CHANGELOG.md`.
-- Run `npm run typecheck`, `npm test`, `npm run build`, `npm run build:desktop`, refresh preview (`check_preview` on desktop and phone), and rebuild `OIAP-source.zip`.
+- Run `npm run typecheck`, `npm test`, `npm run build`, `npm run build:desktop`, refresh preview (`check_preview` on desktop and phone), and rebuild `OAIP-source.zip`.

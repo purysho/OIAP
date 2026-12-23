@@ -10,7 +10,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 );
 
 // The service worker is registered only in the web build. The desktop shell
-// loads the bundled dist/ through oiap://bundle/ and never registers one.
+// loads the bundled dist/ through oaip://bundle/ and never registers one.
 if (typeof window !== 'undefined' && !__DESKTOP__ && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     try {

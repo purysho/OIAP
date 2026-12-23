@@ -1,6 +1,6 @@
 # OAIP — Product Roadmap & Feature Plan
 
-This is the full feature roadmap for OAIP (`purysho/OIAP`), from the shipped `v1.0.0` baseline to a workspace that behaves as close as possible to having a top-tier admissions coach on call — **without ever writing a student's words for them, and without any AI subscription or API key for the project or the user.**
+This is the full feature roadmap for OAIP (`purysho/OAIP`), from the shipped `v1.0.0` baseline to a workspace that behaves as close as possible to having a top-tier admissions coach on call — **without ever writing a student's words for them, and without any AI subscription or API key for the project or the user.**
 
 Everything here is client-side, offline-capable and stored in `localStorage` (`oaip_workspace_v1`). No feature on this roadmap adds a backend, an account, telemetry, or a network dependency.
 
@@ -47,8 +47,8 @@ Everything here is client-side, offline-capable and stored in `localStorage` (`o
 - **Educator & Coach Console:** assignment tracker (`M01`–`M21`, `ws-01`–`ws-12`) synced to the student Overview, advisory notes, formula-safe UTF-8 cohort CSV export.
 - **12 selectable-text A4 worksheet PDFs** (`ws-01`–`ws-12`) with embedded Latin and Simplified Chinese font subsets, offline precached (`oaip-offline-v4`).
 - **Bilingual navigation toggle**, Help & Quick-Start modal, skip link, modal focus traps, Escape-to-close, `aria-live` notices, print report with appendix.
-- **One-click installation:** in-app **Install app** (`beforeinstallprompt`) and fixed-name desktop installers built by `.github/workflows/desktop-release.yml`; hardened Electron shell (`oiap://bundle/`, sandbox, denied permissions, blocked network, `--smoke`).
-- **CI & Pages:** typecheck, unit/PDF/contract suites, Playwright E2E, GitHub Pages deploy at `https://purysho.github.io/OIAP/`.
+- **One-click installation:** in-app **Install app** (`beforeinstallprompt`) and fixed-name desktop installers built by `.github/workflows/desktop-release.yml`; hardened Electron shell (`oaip://bundle/`, sandbox, denied permissions, blocked network, `--smoke`).
+- **CI & Pages:** typecheck, unit/PDF/contract suites, Playwright E2E, GitHub Pages deploy at `https://purysho.github.io/OAIP/`.
 
 ---
 
