@@ -1,7 +1,7 @@
 import { AdmissionTestInfo, CourseRule, CycleMilestone } from '../types';
 import { ADDITIONAL_COURSE_RULES } from './additionalCourses';
 
-export const LAST_VERIFIED_DATE = '2026-12-22';
+export const LAST_VERIFIED_DATE = '2026-12-23';
 
 export const COURSE_RULES: CourseRule[] = [
   {
@@ -414,10 +414,10 @@ export const ADMISSION_TESTS: AdmissionTestInfo[] = [
     provider: 'UAT-UK / Pearson VUE',
     usedBy: 'Oxford, Cambridge (plus Imperial, UCL)',
     courses: 'Oxford: Engineering Science, Biomedical Sciences, Foundation Year Eng. Cambridge: Chemical Engineering & Biotech, Engineering, Natural Sciences, Veterinary Medicine.',
-    format: 'Computer-based; 5 modules (Maths 1 + 2 chosen modules, e.g. Maths 2, Physics, Chemistry, Biology).',
-    registrationWindow: 'Access arrangements from June; registration opens July; closes late September (28 Sep 2026 for 2027 entry).',
-    sittingWindow: 'October sitting required for Oxbridge (12–16 Oct 2026 for 2027 entry).',
-    chinaNote: 'Cambridge states applicants from China, Hong Kong & Macau must sit on 12 or 13 October (re-verify dates for 2027/2028 cycle).',
+    format: 'Computer-based; 3 back-to-back 40-minute multiple-choice modules (120 min total; no negative marking). Maths 1 is compulsory; Engineering takes Maths 1, Physics & Maths 2; other courses choose 2 from Biology, Chemistry, Physics, Maths 2.',
+    registrationWindow: 'Access arrangements & UK bursary vouchers open 1 Jun 2026 (access deadline 14 Sep 2026; bursary deadline 21 Sep 2026). Registration opens 20 Jul 2026; closes 28 Sep 2026 (verify cutoff time on UAT-UK). Mature Jan round: book by 21 Dec 2026.',
+    sittingWindow: '12–16 Oct 2026 required for 15 Oct Oxbridge applicants (mature Jan round: 4–8 Jan 2027).',
+    chinaNote: 'Verified (Cambridge ESAT PDF, 23 Dec 2026): applicants from China, Hong Kong & Macau must sit on 12 or 13 October 2026 (re-verify for 2028+ entry).',
     officialUrl: 'https://esat-tmua.ac.uk/about-the-tests/esat-test/',
     status: 'Active for 2027/28 cycle'
   },
@@ -492,45 +492,45 @@ export const CYCLE_MILESTONES: CycleMilestone[] = [
   {
     id: 'm1',
     phase: 'Applications open',
-    dateLabel: 'May (e.g. 12 May 2026 for 2027 entry)',
-    cycle: '2027/28 baseline',
-    detail: 'UCAS undergraduate applications open for drafting; begin verifying course tests, access arrangements, and college rules.',
-    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline',
+    dateLabel: '28 Apr (search) · 12 May 2026 (open) · 1 Sep (submit)',
+    cycle: 'Verified 2027 entry baseline',
+    detail: 'UCAS search tool shows 2027 entry courses from 28 Apr; applications open 12 May; completed applications with reference can be submitted from 1 Sep 2026 (confirmed via UCAS & Oxford PDFs, 23 Dec 2026).',
+    sourceUrl: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications',
     authority: 'A'
   },
   {
     id: 'm2',
-    phase: 'Test accounts & access arrangements',
-    dateLabel: '1 June (UAT-UK account); mid-Sep access deadline',
-    cycle: '2027/28 baseline',
-    detail: 'Create UAT-UK account early. Access arrangements for ESAT/TMUA/TARA must be requested before the September cutoff (14 Sep in 2026 cycle).',
+    phase: 'Test accounts, access arrangements & UK bursaries',
+    dateLabel: '1 Jun (open); 14 Sep (access); 21 Sep (ESAT UK bursary)',
+    cycle: 'Verified 2027 entry baseline (ESAT)',
+    detail: 'Access arrangements and UK bursary vouchers for ESAT open 1 Jun 2026. Access deadline: 14 Sep 2026; UK bursary deadline: 21 Sep 2026. Registration opens 20 Jul 2026 (confirmed via Cambridge ESAT PDF, 23 Dec 2026).',
     sourceUrl: 'https://www.undergraduate.study.cam.ac.uk/apply/how/science-engineering-admission-test',
     authority: 'A'
   },
   {
     id: 'm3',
     phase: 'LNAT & UCAT registration deadlines',
-    dateLabel: 'Mid-September (15–16 Sep in 2026 cycle)',
-    cycle: '2027/28 baseline',
-    detail: 'Law (LNAT) and Medicine (UCAT) booking deadlines fall roughly a month before the UCAS deadline. Missing them cannot be fixed later.',
+    dateLabel: 'Mid-September (15–16 Sep baseline — verify current cycle)',
+    cycle: '2027/28 baseline — unverified live',
+    detail: 'Law (LNAT) and Medicine (UCAT) booking deadlines fall roughly a month before the UCAS deadline. Missing them cannot be fixed later. Verify exact dates on lnat.ac.uk and ucat.ac.uk.',
     sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/guide-for-applicants',
     authority: 'A'
   },
   {
     id: 'm4',
     phase: 'UAT-UK booking deadline',
-    dateLabel: 'Late September (28 Sep 2026, 18:00 UK time)',
-    cycle: '2027/28 baseline',
-    detail: 'Final day to book the October sitting of ESAT, TMUA, or TARA. Registration is NOT automatic when submitting UCAS.',
-    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/guide-for-applicants/ucas-application',
+    dateLabel: '28 Sep 2026 (verify cutoff time on UAT-UK)',
+    cycle: 'Verified date for ESAT (2027 entry)',
+    detail: 'Final day to book the October sitting of ESAT (confirmed via Cambridge ESAT PDF, 23 Dec 2026). Also verify exact TMUA/TARA dates and cutoff time on UAT-UK. Registration is NOT automatic when submitting UCAS.',
+    sourceUrl: 'https://www.undergraduate.study.cam.ac.uk/apply/how/science-engineering-admission-test',
     authority: 'A'
   },
   {
     id: 'm5',
     phase: 'October test sitting',
-    dateLabel: 'Mid-October (12–16 Oct 2026; China/HK/Macau 12–13 Oct)',
-    cycle: '2027/28 baseline',
-    detail: 'Sit UAT-UK tests at Pearson VUE centres worldwide.',
+    dateLabel: '12–16 Oct 2026 (China/HK/Macau: 12 or 13 Oct)',
+    cycle: 'Verified 2027 entry baseline (ESAT)',
+    detail: 'Sit UAT-UK tests at Pearson VUE centres worldwide (ESAT dates confirmed via Cambridge ESAT PDF, 23 Dec 2026; mature Jan round: 4–8 Jan 2027, book by 21 Dec 2026).',
     sourceUrl: 'https://www.undergraduate.study.cam.ac.uk/apply/how/science-engineering-admission-test',
     authority: 'A'
   },
@@ -538,27 +538,27 @@ export const CYCLE_MILESTONES: CycleMilestone[] = [
     id: 'm6',
     phase: 'UCAS Oxbridge deadline',
     dateLabel: '15 October, 18:00 UK time',
-    cycle: 'Annual (verify exact day)',
-    detail: 'Strict deadline for Oxford, Cambridge, and Medicine/Dentistry/Veterinary courses. Note: you cannot apply to both Oxford and Cambridge in the same undergraduate cycle (rare exceptions exist for Organ Scholars / graduate-entry).',
-    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/guide-for-applicants/ucas-application',
+    cycle: 'Verified 2027 entry & annual rule',
+    detail: 'Strict deadline for Oxford, Cambridge, and Medicine/Dentistry/Veterinary courses (confirmed via UCAS & Oxford PDFs, 23 Dec 2026). You cannot apply to both Oxford and Cambridge in the same undergraduate cycle (rare exceptions exist for Organ Scholars / graduate-entry).',
+    sourceUrl: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications',
     authority: 'A'
   },
   {
     id: 'm7',
-    phase: 'Interviews',
-    dateLabel: 'December (online or in-person per course/college)',
-    cycle: '2027/28 baseline',
-    detail: 'Shortlisted applicants attend academic interviews and any college-set interview assessments.',
-    sourceUrl: 'https://www.geog.ox.ac.uk/study/undergraduate/admissions-guidance.html',
+    phase: 'Written work & interviews',
+    dateLabel: '10 Nov (Oxford written work); early–mid Dec (interviews)',
+    cycle: 'Verified 2027 entry baseline (Oxford)',
+    detail: 'Oxford written work with cover form sheet is due to college by 10 Nov 2026; shortlisting starts end of Nov; interviews run early to mid-December (confirmed via Oxford PDF, 23 Dec 2026). Verify Cambridge college dates separately.',
+    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline',
     authority: 'A'
   },
   {
     id: 'm8',
-    phase: 'Decisions & English condition deadline',
-    dateLabel: 'January decisions; 31 July English evidence deadline',
-    cycle: '2027/28 baseline',
-    detail: 'Decisions issued in January. International offer-holders must meet English language conditions (typically IELTS 7.5 overall, no band below 7.0 at Cambridge; check Oxford course band) by 31 July.',
-    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/courses/admissions-requirements',
+    phase: 'Decisions, UCAS main deadline & English condition',
+    dateLabel: '12 Jan 2027 (Oxford); 13 Jan (UCAS main); 31 Jul (English)',
+    cycle: 'Verified 2027 entry (Oxford/UCAS); 31 Jul unverified live',
+    detail: 'Oxford decisions issued 12 Jan 2027 (verify Cambridge January date separately). Main UCAS equal consideration deadline for most non-Oxbridge UG courses: 13 Jan 2027, 18:00 UK. International offer-holders must meet English language conditions by 31 Jul (verify current cycle page).',
+    sourceUrl: 'https://www.ox.ac.uk/admissions/undergraduate/applying/admissions-timeline',
     authority: 'A'
   }
 ];

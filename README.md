@@ -2,6 +2,8 @@
 
 **A local-first Oxbridge admissions planning workspace for students, educators, and coaches.**
 
+> **Naming note:** The product is **OAIP** (*Oxbridge Admissions Intelligence Programme*). The GitHub repository slug is **`purysho/OIAP`**, kept unchanged for URL stability.
+
 ▶ [Open the live app](https://purysho.github.io/OIAP/) · Source: https://github.com/purysho/OIAP · Version 1.0.0 · MIT licence · English (UK) and Simplified Chinese
 
 [![Download for Windows — pending](https://img.shields.io/badge/Download%20for%20Windows-pending-0067c0?style=for-the-badge)][win]
@@ -76,13 +78,13 @@ To regenerate or add live UI screenshots after running `npm run build`, run `npm
 
 - **Dual-mode workspace:** Switch between **Student** view and **Educator & Coach Console** from the top bar.
 - **Automatic Exploration mode (under 14):** The age band is derived from the profile — no manual toggle. A 9-year-old (or any student under 14, or Years 7–9 when age is blank) lands in Student mode on the **4–6 years before entry** stage, with UCAS drafting, timed drills and interview playbooks tucked away; a 16-year-old keeps every tab and tool. Later roadmap stages stay visible as a collapsed preview, and the Educator & Coach Console is never gated. With no readable age or stage the app fails open to the full workspace.
-- **Local-first privacy:** Profiles, journals, drafts, and notes stay in browser `localStorage` (`oaip_workspace_v1`). Export and import validated JSON backups any time, with zero server uploads.
+- **Local-first privacy:** Profiles, journals, drafts, and notes stay in browser `localStorage` (`oaip_workspace_v1`). `localStorage` is **not encrypted at rest** — follow your school's data-protection policy before entering identifiable student records. Export and import validated JSON backups any time, with zero server uploads.
 - **64 Oxford & Cambridge course routes:** Eligibility checker, entry-year deadline engine, and RFC 5545-safe `.ics` calendar export (including China/HK/Macau ESAT sitting windows).
 - **40 global qualification systems across 8 regions:** UK & Ireland, International, East & Southeast Asia, South Asia, Americas, Europe, Middle East & Africa, and Oceania — with honest `Verify current cycle page` flags and official Oxford/Cambridge links instead of fabricated conversions.
-- **Evidence Journal → UCAS 3-question planner:** 4,000-character total budget (350-character minimum per answer), 5-point non-ghostwriting self-review rubric, and local draft version history (up to 12 snapshots).
+- **Evidence Journal → UCAS 3-question planner:** 4,000-character total budget (350-character minimum per answer), 5-point non-ghostwriting self-review rubric, optional **Future Skills** habit tags & AI/summary source-check notes (see [docs/FUTURE_SKILLS_PLAN.md](docs/FUTURE_SKILLS_PLAN.md)), and local draft version history (up to 12 snapshots).
 - **Test preparation & interviews:** Timed Drills & Past-Paper Log, Test Error Log, and **28 original thinking-aloud interview prompts** across 7 subject playbooks (`Foundation`, `Core`, `Stretch`) with a countdown timer and 0–4 developmental rubric.
-- **Educator & Coach Console:** Module & worksheet assignment tracker (`M01`–`M21`, `ws-01`–`ws-12`) synced to the Student Overview, plus formula-safe UTF-8 CSV cohort export.
-- **Selectable-text worksheet PDFs (`ws-01`–`ws-12`):** Built client-side with `pdf-lib` and embedded DM Sans, Source Serif 4, and Noto Sans SC font subsets, precached in the service worker (`oaip-offline-v4`) for offline export.
+- **Educator & Coach Console:** Module & worksheet assignment tracker (`M01`–`M21`, `ws-01`–`ws-12`) synced to the Student Overview, formative Future-skills evidence coverage table, and formula-safe UTF-8 CSV cohort export.
+- **Selectable-text worksheet PDFs (`ws-01`–`ws-12`):** Built client-side with `pdf-lib` and embedded DM Sans, Source Serif 4, and Noto Sans SC font subsets, precached in the service worker (`oaip-offline-v6`) for offline export and local UI typography (zero external font requests).
 - **Bilingual navigation & accessibility:** Optional **EN / 中文** top-bar toggle, Help & Quick-Start modal, skip link, modal focus traps, Escape-key closing, and `aria-live` status notices.
 
 ---

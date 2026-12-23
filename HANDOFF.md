@@ -4,7 +4,8 @@ This document summarises what is complete, what is deliberately unverified or ou
 
 ## Current state (v1.0.0)
 - **Deliverables:** Installable web PWA **plus** Electron desktop apps for Windows, macOS and Linux built from the same `dist/` bundle.
-- **Dual web hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v4`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OIAP/`.
+- **Dual web hosting paths:** Relative asset base (`base: './'` in `vite.config.ts`) and `./` references in `index.html`, `src/main.tsx`, `src/utils/pdfFonts.ts`, `public/manifest.webmanifest`, and `public/sw.js` (`oaip-offline-v6`) so the same `dist/` build works at `/` and at `https://purysho.github.io/OIAP/`.
+- **Zero external font requests:** UI fonts (`DM Sans` 400/500/700 and `Source Serif 4` 600/700) load locally via `@font-face` in `index.html` from `./fonts/*.ttf` (already precached for offline PDF export). No runtime calls to Google Fonts.
 - **One-click installation:**
   - **Web/PWA:** top-bar **Install app** button appears when the browser fires `beforeinstallprompt` (Chrome/Edge) and triggers the native install prompt; hidden in the desktop app.
   - **Desktop:** five fixed installer asset names (`OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`) plus `SHA256SUMS.txt`. README badges are intentionally labelled **pending** until the `v1.0.0` tag publishes the release (**release first, buttons second**).
@@ -22,9 +23,11 @@ This document summarises what is complete, what is deliberately unverified or ou
 4. **18 blueprint expert leads (`Pending live verification`):** External web search was unavailable during packaging, so unverified leads and projected future-cycle test dates remain explicitly labelled rather than fabricated.
 5. **Global qualifications (40 systems across 8 regions):** Only baseline UK, IB, and Gaokao entries carry the `2026–27 baseline` verification flag. Newly added international qualifications are labelled `Verify current cycle page` with direct official Oxford and Cambridge links.
 6. **Playwright E2E in CI vs. sandbox:** `tests/e2e.spec.js` is committed and wired into `.github/workflows/ci.yml` (`e2e` job with `npx playwright install --with-deps chromium`). In restricted sandbox environments without Chromium system libraries, GitHub Actions CI is the authoritative E2E runner.
-7. **Offline preview font request:** In offline or desktop contexts, the external Google Fonts stylesheet request is blocked / fails and the UI falls back to its local/system font stack. Exported worksheet PDFs use bundled local TTF subsets under `public/fonts/` and are unaffected.
+7. **Zero external font dependency (resolved):** External Google Fonts links have been removed from `index.html`. `DM Sans` and `Source Serif 4` are now served locally from `./fonts/*.ttf` via `@font-face` (already precached by `oaip-offline-v6` and embedded in exported worksheet PDFs), with system fallbacks for CJK and out-of-subset characters.
 8. **Exploration mode is a view rule, not a lock:** it relies on the age/school stage typed into the local profile and applies only to Student mode; anyone using the Educator & Coach Console or clearing `age`/stage to something unreadable sees the full workspace (the default is fail-open by design). It is not parental-control software or a safeguarding measure.
-9. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
+9. **Local storage is not encrypted:** `localStorage` (`oaip_workspace_v1`) stores student profiles in plain JSON inside the browser/desktop profile. Schools should follow their own data-protection policies before entering real identifiable data for minors.
+10. **Naming note:** The product is **OAIP** (*Oxbridge Admissions Intelligence Programme*); the GitHub repository slug is `purysho/OIAP` (kept unchanged for URL stability).
+11. **Out of scope:** human coaching, admissions prediction, cloud accounts, and AI ghostwriting.
 
 ## Verification commands
 ```bash
