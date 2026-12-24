@@ -60,4 +60,4 @@ Before delivery, package via allowlist only and verify with Python `zipfile`:
 
 | Project | Repo | Version | Type | Live URL | Workflows | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| OAIP | `purysho/OAIP` | `1.0.0` | Installable PWA + Electron desktop apps (Win/macOS/Linux) | `https://purysho.github.io/OAIP/` | `ci.yml`, `pages.yml`, `desktop-release.yml` | Packaged & archive-verified (2026-12-23); desktop badges pending first tag release |
+| OAIP | `purysho/OAIP` | `1.0.0` | Installable PWA + Electron desktop apps (Win/macOS/Linux) | `https://purysho.github.io/OAIP/` | `ci.yml`, `pages.yml`, `desktop-release.yml` | `v1.0.0` release published 2026-12-24 (5 installers + `SHA256SUMS.txt` live); badges flipped; archive-verified 2026-12-24 |

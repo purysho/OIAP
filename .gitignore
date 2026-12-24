@@ -17,6 +17,8 @@ blob-report/
 # Workspace / platform files (never commit)
 wrangler.jsonc
 freecode.jsonc
+uploads/
+AGENTS.md
 
 # OS / Editor
 .DS_Store

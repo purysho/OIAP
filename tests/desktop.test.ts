@@ -70,7 +70,7 @@ describe('desktop shell, release workflow and one-click install contract', () =>
     expect(workflow).toContain('codesign --verify --deep --strict "$BUNDLE"');
   });
 
-  test('README download buttons stay pending until the v1.0.0 release exists', () => {
+  test('README download buttons point at the published v1.0.0 release assets', () => {
     const readme = read('README.md');
     // Reference-style links point at the fixed release assets.
     for (const asset of FIXED_ASSETS) {
@@ -78,16 +78,16 @@ describe('desktop shell, release workflow and one-click install contract', () =>
     }
     expect(readme).toContain('https://github.com/purysho/OAIP/releases/latest/download/SHA256SUMS.txt');
 
-    // All five desktop badges are labelled pending (decoded labels include "pending").
+    // All five desktop badges show the live v1.0.0 release label (no "pending" left).
     const desktopBadges = readme
       .split('\n')
       .filter((line) => /^\[!\[(Download for|macOS Intel)/.test(line));
     expect(desktopBadges.length).toBe(5);
     for (const badge of desktopBadges) {
-      expect(decodeURIComponent(badge).toLowerCase()).toContain('pending');
+      expect(decodeURIComponent(badge).toLowerCase()).toContain('v1.0.0');
+      expect(decodeURIComponent(badge).toLowerCase()).not.toContain('pending');
     }
-    expect(readme).toContain('Release status: pending');
-    expect(readme).toContain('Release first, buttons second');
+    expect(readme).toContain('Release v1.0.0 is live');
   });
 
   test('one-click PWA install: beforeinstallprompt button is wired and skipped in desktop builds', () => {

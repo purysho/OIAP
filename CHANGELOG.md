@@ -3,6 +3,7 @@
 All notable changes to OAIP (`purysho/OAIP`) are documented in this file.
 
 ### Changed
+- **v1.0.0 released (2026-12-24):** The `v1.0.0` tag published the five desktop installers and `SHA256SUMS.txt`; all six asset URLs returned 200 and the README badges were flipped from `pending` to `v1.0.0`. `uploads/` and `AGENTS.md` are untracked from the repository and ignored in `.gitignore`.
 - **Repository renamed to `purysho/OAIP` (live app at `https://purysho.github.io/OAIP/`):** All repo/Pages URLs, README badges, release links, docs and workflow notes updated from the old transposed `OIAP` slug. Internal identifiers aligned to OAIP too: `package.json`/`package-lock.json` name `oaip`, Electron `appId: com.purysho.oaip`, `executableName: oaip`, private desktop scheme `oaip://bundle/`, workflow artifact names `oaip-*`, and source archive name `OAIP-source.zip` (the `oaip_workspace_v1` storage key and `oaip-offline-v6` cache name were already OAIP).
 - **Batch A live verification (2026-12-23):** 2027-entry dates confirmed against saved official UCAS, Oxford admissions-timeline, and Cambridge ESAT pages and applied to `src/data/officialRules.ts` and `src/utils/deadlineEngine.ts` (`LAST_VERIFIED_DATE = '2026-12-23'`). Still flagged unverified: LNAT, UCAT, TMUA/TARA exact cutoff time, Cambridge January decision day, STEP, and 31 July English deadline.
 

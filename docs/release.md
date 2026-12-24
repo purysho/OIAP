@@ -29,8 +29,8 @@
 `electron-builder.yml` sets these names under each target (Linux `${arch}` is rewritten by electron-builder, so the AppImage and `.deb` names are fixed explicitly), `.github/workflows/desktop-release.yml` asserts them, and `tests/desktop.test.ts` keeps the builder config, workflow, README links and badge text in agreement.
 
 ## Release-first, buttons-second policy
-- The README download badges point at `https://github.com/purysho/OAIP/releases/latest/download/<asset>` but are labelled **pending** until the `v1.0.0` tag release exists, its checksums verify, and an installer has been run.
-- Never flip a badge to a live download label before the release exists; never link to an asset that has not been produced.
+- The README download badges point at `https://github.com/purysho/OAIP/releases/latest/download/<asset>` and are labelled **v1.0.0**: they stayed `pending` until the `v1.0.0` tag published the release and all six asset URLs returned 200 (2026-12-24).
+- For future releases, never flip a badge to a live download label before the release exists; never link to an asset that has not been produced.
 - Unsigned installers: macOS uses ad-hoc signing (`mac.identity: "-"`), no notarization, no Windows EV certificate. First-run instructions live in `README.md`.
 
 ## Desktop shell

@@ -6,11 +6,11 @@
 
 ▶ [Open the live app](https://purysho.github.io/OAIP/) · Source: https://github.com/purysho/OAIP · Version 1.0.0 · MIT licence · English (UK) and Simplified Chinese
 
-[![Download for Windows — pending](https://img.shields.io/badge/Download%20for%20Windows-pending-0067c0?style=for-the-badge)][win]
-[![Download for macOS — pending](https://img.shields.io/badge/Download%20for%20macOS-pending-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-arm]
-[![macOS Intel — pending](https://img.shields.io/badge/macOS%20Intel-pending-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-x64]
-[![Download for Linux AppImage — pending](https://img.shields.io/badge/Download%20for%20Linux%20(AppImage)-pending-fcc624?style=for-the-badge&logo=linux&logoColor=black)][appimage]
-[![Download for Debian / Ubuntu — pending](https://img.shields.io/badge/Download%20for%20Debian%20%2F%20Ubuntu-pending-a80030?style=for-the-badge&logo=debian&logoColor=white)][deb]
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-v1.0.0-0067c0?style=for-the-badge)][win]
+[![Download for macOS](https://img.shields.io/badge/Download%20for%20macOS-v1.0.0-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-arm]
+[![macOS Intel](https://img.shields.io/badge/macOS%20Intel-v1.0.0-2f2f2f?style=for-the-badge&logo=apple&logoColor=white)][mac-x64]
+[![Download for Linux AppImage](https://img.shields.io/badge/Download%20for%20Linux%20(AppImage)-v1.0.0-fcc624?style=for-the-badge&logo=linux&logoColor=black)][appimage]
+[![Download for Debian / Ubuntu](https://img.shields.io/badge/Download%20for%20Debian%20%2F%20Ubuntu-v1.0.0-a80030?style=for-the-badge&logo=debian&logoColor=white)][deb]
 
 [win]: https://github.com/purysho/OAIP/releases/latest/download/OAIP-Windows-x64-Setup.exe
 [mac-arm]: https://github.com/purysho/OAIP/releases/latest/download/OAIP-macOS-arm64.dmg
@@ -18,11 +18,9 @@
 [appimage]: https://github.com/purysho/OAIP/releases/latest/download/OAIP-Linux-x64.AppImage
 [deb]: https://github.com/purysho/OAIP/releases/latest/download/OAIP-Linux-x64.deb
 
-> **Release status: pending.** The download buttons above point at the fixed asset names of the `v1.0.0` GitHub Release and return 404 until the `v1.0.0` tag publishes that Release — this is by design (**release first, buttons second**). Candidate installers from every push to `main` are attached to the **Desktop release** run under Actions → Artifacts. Files: `OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`; checksums in [`SHA256SUMS.txt`][sums] next to each installer. Full contract: [docs/release.md](docs/release.md).
+> **Release v1.0.0 is live.** The download buttons above point at the published `v1.0.0` GitHub Release: `OAIP-Windows-x64-Setup.exe`, `OAIP-macOS-arm64.dmg`, `OAIP-macOS-x64.dmg`, `OAIP-Linux-x64.AppImage`, `OAIP-Linux-x64.deb`, with SHA-256 checksums in [`SHA256SUMS.txt`][sums]. Candidate installers from every push to `main` are also attached to the **Desktop release** run under Actions → Artifacts. Full contract: [docs/release.md](docs/release.md).
 
 [sums]: https://github.com/purysho/OAIP/releases/latest/download/SHA256SUMS.txt
-
-When a release is verified, change each badge's text from `pending` to the platform download label (colours already match: Windows `#0067c0`, macOS `#2f2f2f`, AppImage `#fcc624`, Debian `#a80030`). **Release first, buttons second**: never mark a button live before the tag Release exists.
 
 [![Live App](https://img.shields.io/badge/Live%20App-GitHub%20Pages-143B6D?style=flat-square&logo=github)](https://purysho.github.io/OAIP/)
 [![CI](https://github.com/purysho/OAIP/actions/workflows/ci.yml/badge.svg)](https://github.com/purysho/OAIP/actions/workflows/ci.yml)
@@ -44,7 +42,7 @@ Open [https://purysho.github.io/OAIP/](https://purysho.github.io/OAIP/). In Chro
 
 ### Desktop apps (Windows, macOS, Linux)
 
-The same offline build is wrapped in a hardened Electron shell for Windows, macOS and Linux. The desktop shell blocks all network requests and permission prompts, opens official Oxford/Cambridge links in your own browser, and keeps data in the app's local profile. Coverage of the desktop buttons follows **release first, buttons second** (see the pending callout above).
+The same offline build is wrapped in a hardened Electron shell for Windows, macOS and Linux. The desktop shell blocks all network requests and permission prompts, opens official Oxford/Cambridge links in your own browser, and keeps data in the app's local profile. All five installers are attached to the [v1.0.0 release](https://github.com/purysho/OAIP/releases/tag/v1.0.0).
 
 ### First-run notes for unsigned installers
 
